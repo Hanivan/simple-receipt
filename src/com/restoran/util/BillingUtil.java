@@ -14,7 +14,7 @@ public class BillingUtil {
     private static final double BIAYA_PELAYANAN = 20000.0;
     private static final double DISKON_PERSEN = 0.10;
     private static final double THRESHOLD_DISKON = 100000.0;
-    private static final double THRESHOLD_PROMO_MINUMAN = 50000.0;
+    public static final double THRESHOLD_PROMO_MINUMAN = 50000.0;
 
     /**
      * Menghitung subtotal harga pesanan (sebelum pajak, service, diskon)
@@ -29,14 +29,12 @@ public class BillingUtil {
     public static double hitungSubtotal(Menu[] pesanan, int[] jumlah) {
         double subtotal = 0;
 
-        if (pesanan[0] != null)
-            subtotal += pesanan[0].getHarga() * jumlah[0];
-        if (pesanan[1] != null)
-            subtotal += pesanan[1].getHarga() * jumlah[1];
-        if (pesanan[2] != null)
-            subtotal += pesanan[2].getHarga() * jumlah[2];
-        if (pesanan[3] != null)
-            subtotal += pesanan[3].getHarga() * jumlah[3];
+        // Loop Structure: for loop untuk menghitung subtotal
+        for (int i = 0; i < pesanan.length; i++) {
+            if (pesanan[i] != null) {
+                subtotal += pesanan[i].getHarga() * jumlah[i];
+            }
+        }
 
         return subtotal;
     }
@@ -81,17 +79,14 @@ public class BillingUtil {
 
     /**
      * Menghitung promo beli 1 gratis 1 minuman
-     * 
+     *
      * @param subtotal double - Subtotal pesanan
-     * @param pesanan  Menu[] - Array pesanan
+     * @param bogoMenu Menu - Menu yang dipilih untuk BOGO (null jika tidak ada)
      * @return double - Nilai diskon promo minuman
      */
-    public static double hitungPromoMinuman(double subtotal, Menu[] pesanan) {
-        if (subtotal > THRESHOLD_PROMO_MINUMAN) {
-            Menu minumanTermahal = Menu.cariMinumanTermahal(pesanan);
-            if (minumanTermahal != null) {
-                return minumanTermahal.getHarga();
-            }
+    public static double hitungPromoMinuman(double subtotal, Menu bogoMenu) {
+        if (subtotal > THRESHOLD_PROMO_MINUMAN && bogoMenu != null) {
+            return bogoMenu.getHarga();
         }
         return 0;
     }
@@ -123,25 +118,24 @@ public class BillingUtil {
 
     /**
      * Mencetak struk pesanan lengkap dengan semua perhitungan
-     * 
+     *
      * @param pesanan Menu[] - Array pesanan
      * @param jumlah  int[] - Array jumlah
+     * @param bogoMenu Menu - Menu yang dipilih untuk BOGO (null jika tidak ada)
      */
-    public static void cetakStrukPesanan(Menu[] pesanan, int[] jumlah) {
+    public static void cetakStrukPesanan(Menu[] pesanan, int[] jumlah, Menu bogoMenu) {
         System.out.println("\n");
         UIUtil.tampilkanHeader("STRUK PESANAN");
         System.out.println();
 
         // Detail pesanan
         int nomor = 1;
-        if (pesanan[0] != null)
-            cetakDetailItem(pesanan[0], jumlah[0], nomor++);
-        if (pesanan[1] != null)
-            cetakDetailItem(pesanan[1], jumlah[1], nomor++);
-        if (pesanan[2] != null)
-            cetakDetailItem(pesanan[2], jumlah[2], nomor++);
-        if (pesanan[3] != null)
-            cetakDetailItem(pesanan[3], jumlah[3], nomor++);
+        // Loop Structure: for loop untuk mencetak detail setiap item
+        for (int i = 0; i < pesanan.length; i++) {
+            if (pesanan[i] != null) {
+                cetakDetailItem(pesanan[i], jumlah[i], nomor++);
+            }
+        }
 
         System.out.println("-".repeat(65));
 
@@ -150,7 +144,7 @@ public class BillingUtil {
         double pajak = hitungPajak(subtotal);
         double totalSebelumDiskon = hitungTotalSebelumDiskon(subtotal);
         double diskon = hitungDiskon(totalSebelumDiskon, subtotal);
-        double promoMinuman = hitungPromoMinuman(subtotal, pesanan);
+        double promoMinuman = hitungPromoMinuman(subtotal, bogoMenu);
 
         cetakInfoBiaya("Subtotal:", subtotal);
         cetakInfoBiaya("Pajak (10%):", pajak);
@@ -166,10 +160,9 @@ public class BillingUtil {
         }
 
         // Tampilkan promo minuman jika ada
-        if (promoMinuman > 0) {
-            Menu minumanGratis = Menu.cariMinumanTermahal(pesanan);
+        if (promoMinuman > 0 && bogoMenu != null) {
             System.out.println("\nSELAMAT! Anda mendapat BELI 1 GRATIS 1 untuk minuman");
-            System.out.printf("Promo: %s GRATIS!\n", minumanGratis.getNama());
+            System.out.printf("Promo: %s GRATIS!\n", bogoMenu.getNama());
             cetakInfoBiaya("Potongan Promo Minuman:", promoMinuman);
         }
 

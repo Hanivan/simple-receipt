@@ -18,29 +18,50 @@ import com.restoran.util.UIUtil;
  * @version 1.0
  */
 public class Menu {
+    // ==================== CONSTANTS ====================
+    // Konstanta untuk kategori menu (menghindari magic strings)
+    public static final String KATEGORI_MAKANAN = "Makanan";
+    public static final String KATEGORI_MINUMAN = "Minuman";
+
+    // Konstanta untuk special case search
+    private static final String SATE_AYAM_KEYWORD = "sate ayam";
+
     // ==================== STATIC DATA MENU ====================
+    // Toggle flag untuk menampilkan/menyembunyikan kode menu
+    private static boolean tampilkanKode = false;
+
     // Data Type: Array of Objects (Menu[])
     // Array adalah fixed-size collection yang menyimpan objek Menu
     // Ukuran: 12 elemen (6 makanan + 6 minuman)
+    // Setiap menu memiliki kode unik: F001-F099 (Food), B001-B099 (Beverage)
     private static Menu[] daftarMenu = {
-            // Kategori Makanan
-            new Menu("Nasi Goreng Spesial", 25000, "Makanan"),
-            new Menu("Nasi Padang", 30000, "Makanan"),
-            new Menu("Mie Goreng Seafood", 28000, "Makanan"),
-            new Menu("Ayam Bakar Madu", 35000, "Makanan"),
-            new Menu("Sate Ayam (10 tusuk)", 32000, "Makanan"),
-            new Menu("Gado-Gado", 20000, "Makanan"),
+            // Kategori Makanan (F001-F006)
+            new Menu("F001", "Nasi Goreng Spesial", 25000, KATEGORI_MAKANAN),
+            new Menu("F002", "Nasi Padang", 30000, KATEGORI_MAKANAN),
+            new Menu("F003", "Mie Goreng Seafood", 28000, KATEGORI_MAKANAN),
+            new Menu("F004", "Ayam Bakar Madu", 35000, KATEGORI_MAKANAN),
+            new Menu("F005", "Sate Ayam (10 tusuk)", 32000, KATEGORI_MAKANAN),
+            new Menu("F006", "Gado-Gado", 20000, KATEGORI_MAKANAN),
 
-            // Kategori Minuman
-            new Menu("Es Teh Manis", 5000, "Minuman"),
-            new Menu("Es Jeruk", 7000, "Minuman"),
-            new Menu("Jus Alpukat", 15000, "Minuman"),
-            new Menu("Kopi Susu", 12000, "Minuman"),
-            new Menu("Cappuccino", 18000, "Minuman"),
-            new Menu("Thai Tea", 10000, "Minuman")
+            // Kategori Minuman (B001-B006)
+            new Menu("B001", "Es Teh Manis", 5000, KATEGORI_MINUMAN),
+            new Menu("B002", "Es Jeruk", 7000, KATEGORI_MINUMAN),
+            new Menu("B003", "Jus Alpukat", 15000, KATEGORI_MINUMAN),
+            new Menu("B004", "Kopi Susu", 12000, KATEGORI_MINUMAN),
+            new Menu("B005", "Cappuccino", 18000, KATEGORI_MINUMAN),
+            new Menu("B006", "Thai Tea", 10000, KATEGORI_MINUMAN)
     };
 
     // ==================== STATIC MENU OPERATIONS ====================
+    /**
+     * Mendapatkan daftar menu
+     *
+     * @return Menu[] - Array daftar menu
+     */
+    public static Menu[] getDaftarMenu() {
+        return daftarMenu;
+    }
+
     /**
      * Mencari menu berdasarkan nama (case-insensitive)
      * Untuk "Sate Ayam", akan menemukan "Sate Ayam (10 tusuk)" 
@@ -52,39 +73,24 @@ public class Menu {
      */
     public static Menu cariMenu(String namaMenu) {
         String searchLower = namaMenu.toLowerCase().trim();
-        
-        // Cek exact match dulu
-        if (daftarMenu.length > 0 && daftarMenu[0].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[0];
-        if (daftarMenu.length > 1 && daftarMenu[1].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[1];
-        if (daftarMenu.length > 2 && daftarMenu[2].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[2];
-        if (daftarMenu.length > 3 && daftarMenu[3].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[3];
-        if (daftarMenu.length > 4 && daftarMenu[4].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[4];
-        if (daftarMenu.length > 5 && daftarMenu[5].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[5];
-        if (daftarMenu.length > 6 && daftarMenu[6].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[6];
-        if (daftarMenu.length > 7 && daftarMenu[7].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[7];
-        if (daftarMenu.length > 8 && daftarMenu[8].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[8];
-        if (daftarMenu.length > 9 && daftarMenu[9].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[9];
-        if (daftarMenu.length > 10 && daftarMenu[10].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[10];
-        if (daftarMenu.length > 11 && daftarMenu[11].getNama().equalsIgnoreCase(namaMenu))
-            return daftarMenu[11];
-        
-        // Khusus untuk Sate Ayam: jika input "Sate Ayam", cocokkan dengan "Sate Ayam (10 tusuk)"
-        if (searchLower.equals("sate ayam")) {
-            if (daftarMenu.length > 4 && daftarMenu[4].getNama().toLowerCase().startsWith("sate ayam"))
-                return daftarMenu[4];
+
+        // Cek exact match dulu menggunakan for-each loop
+        // Loop Structure: for-each loop untuk iterasi array (tidak perlu index)
+        for (Menu menu : daftarMenu) {
+            if (menu.getNama().equalsIgnoreCase(namaMenu)) {
+                return menu;
+            }
         }
-        
+
+        // Khusus untuk Sate Ayam: jika input "Sate Ayam", cocokkan dengan "Sate Ayam (10 tusuk)"
+        if (searchLower.equals(SATE_AYAM_KEYWORD)) {
+            for (Menu menu : daftarMenu) {
+                if (menu.getNama().toLowerCase().startsWith(SATE_AYAM_KEYWORD)) {
+                    return menu;
+                }
+            }
+        }
+
         return null;
     }
 
@@ -98,28 +104,13 @@ public class Menu {
         Menu minumanTermahal = null;
         double hargaTertinggi = 0;
 
-        if (pesanan[0] != null && pesanan[0].getKategori().equals("Minuman")) {
-            if (pesanan[0].getHarga() > hargaTertinggi) {
-                hargaTertinggi = pesanan[0].getHarga();
-                minumanTermahal = pesanan[0];
-            }
-        }
-        if (pesanan[1] != null && pesanan[1].getKategori().equals("Minuman")) {
-            if (pesanan[1].getHarga() > hargaTertinggi) {
-                hargaTertinggi = pesanan[1].getHarga();
-                minumanTermahal = pesanan[1];
-            }
-        }
-        if (pesanan[2] != null && pesanan[2].getKategori().equals("Minuman")) {
-            if (pesanan[2].getHarga() > hargaTertinggi) {
-                hargaTertinggi = pesanan[2].getHarga();
-                minumanTermahal = pesanan[2];
-            }
-        }
-        if (pesanan[3] != null && pesanan[3].getKategori().equals("Minuman")) {
-            if (pesanan[3].getHarga() > hargaTertinggi) {
-                hargaTertinggi = pesanan[3].getHarga();
-                minumanTermahal = pesanan[3];
+        // Loop Structure: for-each loop untuk mencari minuman termahal
+        for (Menu menu : pesanan) {
+            if (menu != null && menu.getKategori().equals(KATEGORI_MINUMAN)) {
+                if (menu.getHarga() > hargaTertinggi) {
+                    hargaTertinggi = menu.getHarga();
+                    minumanTermahal = menu;
+                }
             }
         }
 
@@ -131,41 +122,42 @@ public class Menu {
      */
     public static void tampilkanDaftarMenu() {
         UIUtil.tampilkanHeader("DAFTAR MENU RESTORAN");
-        tampilkanMenuBerdasarkanKategori("Makanan");
-        tampilkanMenuBerdasarkanKategori("Minuman");
+
+        int nomor = 1;
+        // Tampilkan makanan
+        nomor = tampilkanMenuBerdasarkanKategori(KATEGORI_MAKANAN, nomor);
+        // Tampilkan minuman (lanjutkan penomoran)
+        tampilkanMenuBerdasarkanKategori(KATEGORI_MINUMAN, nomor);
+
         UIUtil.tampilkanGarisPemisah();
     }
 
     /**
-     * Menampilkan menu berdasarkan kategori
-     * 
+     * Menampilkan menu berdasarkan kategori dengan penomoran global
+     *
      * @param kategori String - Kategori menu ("Makanan" atau "Minuman")
+     * @param startNomor int - Nomor awal untuk kategori ini
+     * @return int - Nomor terakhir + 1 (untuk kategori berikutnya)
      */
-    private static void tampilkanMenuBerdasarkanKategori(String kategori) {
+    private static int tampilkanMenuBerdasarkanKategori(String kategori, int startNomor) {
         System.out.println("\n" + kategori.toUpperCase());
         UIUtil.tampilkanGarisPemisahKecil();
 
-        int nomor = 1;
-        if (kategori.equals("Makanan")) {
-            tampilkanItemMenu(0, nomor++);
-            tampilkanItemMenu(1, nomor++);
-            tampilkanItemMenu(2, nomor++);
-            tampilkanItemMenu(3, nomor++);
-            tampilkanItemMenu(4, nomor++);
-            tampilkanItemMenu(5, nomor++);
-        } else if (kategori.equals("Minuman")) {
-            tampilkanItemMenu(6, nomor++);
-            tampilkanItemMenu(7, nomor++);
-            tampilkanItemMenu(8, nomor++);
-            tampilkanItemMenu(9, nomor++);
-            tampilkanItemMenu(10, nomor++);
-            tampilkanItemMenu(11, nomor++);
+        int nomor = startNomor;
+        // Loop Structure: for-each loop untuk menampilkan menu berdasarkan kategori
+        for (Menu menu : daftarMenu) {
+            if (menu.getKategori().equals(kategori)) {
+                System.out.println(nomor + ". " + menu.toString());
+                nomor++;
+            }
         }
+
+        return nomor;  // Return next number for next category
     }
 
     /**
      * Menampilkan satu item menu
-     * 
+     *
      * @param index int - Index menu dalam array
      * @param nomor int - Nomor urut untuk display
      */
@@ -175,7 +167,214 @@ public class Menu {
         }
     }
 
+    // ==================== CRUD OPERATIONS ====================
+    /**
+     * Menambahkan menu baru ke daftarMenu (Owner feature)
+     * Loop Structure: for loop untuk copy array lama ke array baru
+     *
+     * @param nama String - Nama menu baru
+     * @param harga double - Harga menu
+     * @param kategori String - Kategori (Makanan/Minuman)
+     */
+    public static void tambahMenu(String nama, double harga, String kategori) {
+        // Validasi input
+        if (nama == null || nama.trim().isEmpty()) {
+            System.out.println("! Nama menu tidak boleh kosong");
+            return;
+        }
+        if (harga <= 0) {
+            System.out.println("! Harga harus lebih dari 0");
+            return;
+        }
+
+        // Generate kode unik untuk menu baru
+        String kode = generateKodeMenu(kategori);
+
+        // Buat array baru dengan ukuran lebih besar 1
+        Menu[] menuBaru = new Menu[daftarMenu.length + 1];
+
+        // Loop Structure: for loop untuk copy semua elemen dari array lama
+        for (int i = 0; i < daftarMenu.length; i++) {
+            menuBaru[i] = daftarMenu[i];
+        }
+
+        // Tambahkan menu baru di akhir dengan kode
+        menuBaru[daftarMenu.length] = new Menu(kode, nama, harga, kategori);
+        daftarMenu = menuBaru;
+
+        System.out.println("Menu '" + nama + "' dengan kode [" + kode + "] berhasil ditambahkan!");
+    }
+
+    /**
+     * Generate kode unik untuk menu baru
+     * F001-F999 untuk Makanan, B001-B999 untuk Minuman
+     *
+     * @param kategori String - Kategori menu
+     * @return String - Kode unik yang di-generate
+     */
+    private static String generateKodeMenu(String kategori) {
+        String prefix = kategori.equals(KATEGORI_MAKANAN) ? "F" : "B";
+        int maxNumber = 0;
+
+        // Loop Structure: for-each loop untuk mencari nomor tertinggi
+        for (Menu menu : daftarMenu) {
+            if (menu.kode.startsWith(prefix)) {
+                try {
+                    int number = Integer.parseInt(menu.kode.substring(1));
+                    if (number > maxNumber) {
+                        maxNumber = number;
+                    }
+                } catch (NumberFormatException e) {
+                    // Skip invalid code
+                }
+            }
+        }
+
+        // Increment dan format sebagai 3 digit
+        int newNumber = maxNumber + 1;
+        return String.format("%s%03d", prefix, newNumber);
+    }
+
+    /**
+     * Mengubah harga menu berdasarkan index (Owner feature)
+     *
+     * @param index int - Index menu dalam array (0-based)
+     * @param hargaBaru double - Harga baru
+     * @return boolean - true jika berhasil, false jika gagal
+     */
+    public static boolean ubahHarga(int index, double hargaBaru) {
+        // Validasi index
+        if (index < 0 || index >= daftarMenu.length) {
+            System.out.println("! Index tidak valid");
+            return false;
+        }
+
+        // Validasi harga
+        if (hargaBaru <= 0) {
+            System.out.println("! Harga harus lebih dari 0");
+            return false;
+        }
+
+        double hargaLama = daftarMenu[index].harga;
+        daftarMenu[index].harga = hargaBaru;
+
+        System.out.printf("Harga '%s' diubah dari Rp %,.0f menjadi Rp %,.0f\n",
+                daftarMenu[index].nama, hargaLama, hargaBaru);
+        return true;
+    }
+
+    /**
+     * Menghapus menu berdasarkan index (Owner feature)
+     * Loop Structure: for loop untuk copy array tanpa elemen yang dihapus
+     *
+     * @param index int - Index menu yang akan dihapus (0-based)
+     * @return boolean - true jika berhasil, false jika gagal
+     */
+    public static boolean hapusMenu(int index) {
+        // Validasi index
+        if (index < 0 || index >= daftarMenu.length) {
+            System.out.println("! Index tidak valid");
+            return false;
+        }
+
+        String namaMenuDihapus = daftarMenu[index].nama;
+
+        // Buat array baru dengan ukuran lebih kecil 1
+        Menu[] menuBaru = new Menu[daftarMenu.length - 1];
+
+        // Loop Structure: for loop untuk copy semua elemen kecuali yang dihapus
+        int newIndex = 0;
+        for (int i = 0; i < daftarMenu.length; i++) {
+            if (i != index) {
+                menuBaru[newIndex] = daftarMenu[i];
+                newIndex++;
+            }
+        }
+
+        daftarMenu = menuBaru;
+        System.out.println("Menu '" + namaMenuDihapus + "' berhasil dihapus!");
+        return true;
+    }
+
+    /**
+     * Menampilkan menu dengan nomor index untuk keperluan CRUD
+     * Loop Structure: for loop untuk menampilkan semua menu dengan index
+     */
+    public static void tampilkanMenuDenganNomor() {
+        System.out.println("\n=== DAFTAR MENU (untuk editing) ===");
+
+        for (int i = 0; i < daftarMenu.length; i++) {
+            System.out.printf("[%d] %-25s Rp %,10.0f (%s)\n",
+                    i, daftarMenu[i].nama, daftarMenu[i].harga, daftarMenu[i].kategori);
+        }
+    }
+
+    /**
+     * Mendapatkan jumlah menu saat ini
+     *
+     * @return int - Jumlah menu dalam daftarMenu
+     */
+    public static int getJumlahMenu() {
+        return daftarMenu.length;
+    }
+
+    /**
+     * Mencari menu berdasarkan kode (e.g., F001, B001)
+     * Loop Structure: for-each loop untuk iterasi array
+     *
+     * @param kode String - Kode menu yang dicari
+     * @return Menu - Object menu jika ditemukan, null jika tidak
+     */
+    public static Menu cariMenuByKode(String kode) {
+        if (kode == null) return null;
+
+        String kodeUpper = kode.toUpperCase().trim();
+
+        // Loop Structure: for-each loop untuk mencari berdasarkan kode
+        for (Menu menu : daftarMenu) {
+            if (menu.kode.equals(kodeUpper)) {
+                return menu;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Mendapatkan menu berdasarkan index (0-based)
+     *
+     * @param index int - Index menu dalam array
+     * @return Menu - Object menu jika index valid, null jika tidak
+     */
+    public static Menu getMenuByIndex(int index) {
+        if (index >= 0 && index < daftarMenu.length) {
+            return daftarMenu[index];
+        }
+        return null;
+    }
+
+    /**
+     * Toggle tampilan kode menu (show/hide)
+     * Setiap kali dipanggil akan flip boolean flag
+     */
+    public static void toggleTampilkanKode() {
+        tampilkanKode = !tampilkanKode;
+    }
+
+    /**
+     * Cek apakah kode menu sedang ditampilkan
+     *
+     * @return boolean - true jika kode ditampilkan, false jika tidak
+     */
+    public static boolean isTampilkanKode() {
+        return tampilkanKode;
+    }
+
     // ==================== ATTRIBUTES ====================
+    // Data Type: String (object reference type)
+    // Kode unik menu (e.g., F001, B001)
+    private String kode;
+
     // Data Type: String (object reference type)
     // Access Modifier: private (encapsulation)
     private String nama;
@@ -190,16 +389,18 @@ public class Menu {
 
     // ==================== CONSTRUCTOR ====================
     /**
-     * Constructor untuk membuat object Menu
-     * 
+     * Constructor untuk membuat object Menu dengan kode
+     *
+     * @param kode     String - Kode unik menu (e.g., F001, B001)
      * @param nama     String - Nama menu
      * @param harga    double - Harga menu (dalam Rupiah)
      * @param kategori String - Kategori ("Makanan" atau "Minuman")
-     *                 Data Type: String, double, String (parameter types)
+     *                 Data Type: String, String, double, String (parameter types)
      */
-    public Menu(String nama, double harga, String kategori) {
+    public Menu(String kode, String nama, double harga, String kategori) {
         // 'this' keyword: Reference ke object saat ini
         // Membedakan antara parameter dan instance variable
+        this.kode = kode;
         this.nama = nama;
         this.harga = harga;
         this.kategori = kategori;
@@ -228,7 +429,7 @@ public class Menu {
 
     /**
      * Getter untuk kategori menu
-     * 
+     *
      * @return String - Kategori menu ("Makanan" atau "Minuman")
      *         Data Type: String (return type)
      */
@@ -236,16 +437,33 @@ public class Menu {
         return kategori;
     }
 
+    /**
+     * Getter untuk kode menu
+     *
+     * @return String - Kode menu (e.g., F001, B001)
+     *         Data Type: String (return type)
+     */
+    public String getKode() {
+        return kode;
+    }
+
     // ==================== toString METHOD ====================
     /**
      * Override toString untuk formatting output
-     * 
-     * @return String - Formatted string dengan nama dan harga
+     * Conditional: Menampilkan dengan/tanpa kode berdasarkan flag tampilkanKode
+     *
+     * @return String - Formatted string dengan nama dan harga (dan kode jika toggle aktif)
      *         Data Type: String (return type)
-     *         Format: "%-25s" = left-aligned, 25 chars untuk nama
-     *         "%,10.0f" = right-aligned, 10 digits, ribuan separator, no decimal
+     *         Format dengan kode: "[F001] Nasi Goreng - Rp 25,000"
+     *         Format tanpa kode: "Nasi Goreng - Rp 25,000"
      */
     public String toString() {
-        return String.format("%-25s Rp %,10.0f", nama, harga);
+        if (tampilkanKode) {
+            // Decision Structure: if - tampilkan dengan kode
+            return String.format("[%s] %-25s Rp %,10.0f", kode, nama, harga);
+        } else {
+            // Decision Structure: else - tampilkan tanpa kode
+            return String.format("%-25s Rp %,10.0f", nama, harga);
+        }
     }
 }

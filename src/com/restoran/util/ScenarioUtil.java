@@ -9,7 +9,7 @@ public class ScenarioUtil {
     
     private static final String BORDER_OPEN = "╔═════════════════════════════════════════════════════════════════╗";
     private static final String BORDER_CLOSE = "╚═════════════════════════════════════════════════════════════════╝";
-    private static final int BORDER_WIDTH = 65;
+    private static final int BORDER_WIDTH = 67;
 
     /**
      * Menampilkan header scenario dengan border

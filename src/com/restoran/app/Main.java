@@ -2,10 +2,12 @@ package com.restoran.app;
 
 import java.util.Scanner;
 
+import com.restoran.service.DemoService;
+import com.restoran.service.MenuService;
+import com.restoran.service.OrderService;
+import com.restoran.util.ArrayUtil;
 import com.restoran.util.BillingUtil;
 import com.restoran.util.InputUtil;
-import com.restoran.util.OrderUtil;
-import com.restoran.util.ScenarioUtil;
 import com.restoran.util.UIUtil;
 
 /**
@@ -24,29 +26,165 @@ import com.restoran.util.UIUtil;
  * - Sesuai dengan requirement tanpa menggunakan loop/pengulangan
  */
 public class Main {
-    // ==================== KONSTANTA ====================
-    private static final int MAX_PESANAN = 4;
+    // ==================== CONSTANTS ====================
+    // Konstanta untuk pilihan menu utama (menghindari magic strings)
+    private static final int MENU_CUSTOMER = 1;
+    private static final int MENU_OWNER = 2;
+    private static final int MENU_DEMO = 3;
+    private static final int MENU_EXIT = 4;
 
-    // Method utama
+    // Konstanta untuk menu customer
+    private static final int CUSTOMER_ORDER = 1;
+    private static final int CUSTOMER_BACK = 2;
+
+    // Konstanta untuk menu owner
+    private static final int OWNER_ADD = 1;
+    private static final int OWNER_EDIT = 2;
+    private static final int OWNER_DELETE = 3;
+    private static final int OWNER_VIEW = 4;
+    private static final int OWNER_BACK = 5;
+
+    // Scanner global untuk semua input
+    private static Scanner scanner = new Scanner(System.in);
+
+    // Method utama dengan do-while loop dan switch-case
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
 
         UIUtil.tampilkanHeader("SELAMAT DATANG DI RESTORAN KAMI");
-        Menu.tampilkanDaftarMenu();
-        UIUtil.tampilkanMenuUtama();
 
-        String pilihan = scanner.nextLine().trim();
+        // Loop Structure: do-while loop untuk main menu navigation
+        // Loop akan berjalan minimal 1 kali, lalu cek kondisi di akhir
+        do {
+            tampilkanMenuUtama();
+            int pilihan = getMenuChoice();
 
-        if (pilihan.equals("1")) {
-            inputInteraktif(scanner);
-        } else if (pilihan.equals("2")) {
-            jalankanSkenarioDemo();
-        } else {
-            System.out.println("\nMenjalankan mode demo...");
-            jalankanSkenarioDemo();
-        }
+            // Decision Structure: switch-case untuk menu selection (REQUIRED!)
+            // Lebih efisien dan readable dibanding multiple if-else
+            switch (pilihan) {
+                case MENU_CUSTOMER:
+                    menuPelanggan();
+                    break;
+                case MENU_OWNER:
+                    menuPemilik();
+                    break;
+                case MENU_DEMO:
+                    DemoService.jalankanSkenarioDemo();
+                    break;
+                case MENU_EXIT:
+                    running = false;
+                    System.out.println("\nTerima kasih telah menggunakan sistem kami!");
+                    break;
+                default:
+                    System.out.println("\n! Pilihan tidak valid. Silakan pilih 1-4.");
+                    break;
+            }
+        } while (running);
 
         scanner.close();
+    }
+
+    // ==================== MENU SYSTEM ====================
+    /**
+     * Menampilkan menu utama dengan pilihan role
+     */
+    private static void tampilkanMenuUtama() {
+        System.out.println("\n");
+        UIUtil.tampilkanGarisPemisah();
+        System.out.println(UIUtil.centerText("MENU UTAMA", 65));
+        UIUtil.tampilkanGarisPemisah();
+        System.out.println("1. Mode Pelanggan (Pesan Menu)");
+        System.out.println("2. Mode Pemilik (Kelola Menu)");
+        System.out.println("3. Lihat Demo Skenario");
+        System.out.println("4. Keluar");
+        System.out.print("\nPilihan Anda (1-4): ");
+    }
+
+    /**
+     * Mendapatkan pilihan menu dari user dengan validasi
+     * Loop Structure: while loop untuk retry input yang invalid
+     *
+     * @return int - Pilihan menu yang valid
+     */
+    private static int getMenuChoice() {
+        while (true) {
+            try {
+                String input = scanner.nextLine().trim();
+                int pilihan = Integer.parseInt(input);
+                return pilihan;
+            } catch (NumberFormatException e) {
+                System.out.print("! Input harus berupa angka. Pilih lagi: ");
+            }
+        }
+    }
+
+    /**
+     * Menu untuk pelanggan (order makanan/minuman)
+     * Loop Structure: do-while loop untuk customer menu navigation
+     */
+    private static void menuPelanggan() {
+        boolean customerRunning = true;
+
+        do {
+            System.out.println("\n");
+            UIUtil.tampilkanGarisPemisah();
+            System.out.println(UIUtil.centerText("MODE PELANGGAN", 65));
+            UIUtil.tampilkanGarisPemisah();
+            Menu.tampilkanDaftarMenu();
+
+            System.out.println("\n1. Mulai Pemesanan");
+            System.out.println("2. Kembali ke Menu Utama");
+            System.out.print("\nPilihan Anda (1-2): ");
+
+            int pilihan = getMenuChoice();
+
+            switch (pilihan) {
+                case CUSTOMER_ORDER:
+                    inputInteraktif();
+                    break;
+                case CUSTOMER_BACK:
+                    customerRunning = false;
+                    break;
+                default:
+                    System.out.println("\n! Pilihan tidak valid. Silakan pilih 1-2.");
+                    break;
+            }
+        } while (customerRunning);
+    }
+
+    /**
+     * Menu untuk pemilik (CRUD menu)
+     * Loop Structure: do-while loop untuk owner menu navigation
+     * Decision Structure: switch-case untuk CRUD operations
+     */
+    private static void menuPemilik() {
+        boolean ownerRunning = true;
+
+        do {
+            UIUtil.tampilkanMenuPemilik();
+            int pilihan = getMenuChoice();
+
+            switch (pilihan) {
+                case OWNER_ADD:
+                    MenuService.tambahMenuBaru(scanner);
+                    break;
+                case OWNER_EDIT:
+                    MenuService.ubahHargaMenu(scanner);
+                    break;
+                case OWNER_DELETE:
+                    MenuService.hapusMenu(scanner);
+                    break;
+                case OWNER_VIEW:
+                    Menu.tampilkanDaftarMenu();
+                    break;
+                case OWNER_BACK:
+                    ownerRunning = false;
+                    break;
+                default:
+                    System.out.println("\n! Pilihan tidak valid. Silakan pilih 1-5.");
+                    break;
+            }
+        } while (ownerRunning);
     }
 
     // ==================== ORDER PROCESSING ====================
@@ -68,97 +206,312 @@ public class Main {
      *                      (counter)
      */
     private static void prosesPesanan(String[] namaPesanan, int[] jumlahPesanan, int totalItem) {
-        // Data Type: Array initialization dengan fixed size (MAX_PESANAN)
-        // Array of objects: default value = null untuk object references
-        // Array of primitives: default value = 0 untuk int
-        Menu[] pesanan = new Menu[MAX_PESANAN]; // Array of objects (initially all null)
-        int[] jumlah = new int[MAX_PESANAN]; // Array of primitives (initially all 0)
+        // Data Type: Dynamic array initialization based on totalItem
+        // Array size includes extra space for BOGO and other promos
+        Menu[] pesanan = new Menu[totalItem > 0 ? totalItem + 5 : 10]; // +5 for BOGO/promos
+        int[] jumlah = new int[totalItem > 0 ? totalItem + 5 : 10]; // +5 for BOGO/promos
 
         System.out.println("\n>> MEMPROSES PESANAN...\n");
 
-        // Proses setiap item menggunakan conditional statements (bukan loop)
-        // Decision Structure: if dengan comparison operator untuk boundary check
-        // Data Type: int comparison (totalItem >= n) returns boolean
-        if (totalItem >= 1)
-            prosesSatuItem(namaPesanan[0], jumlahPesanan[0], pesanan, jumlah);
-        if (totalItem >= 2)
-            prosesSatuItem(namaPesanan[1], jumlahPesanan[1], pesanan, jumlah);
-        if (totalItem >= 3)
-            prosesSatuItem(namaPesanan[2], jumlahPesanan[2], pesanan, jumlah);
-        if (totalItem >= 4)
-            prosesSatuItem(namaPesanan[3], jumlahPesanan[3], pesanan, jumlah);
+        // Loop Structure: for loop untuk memproses setiap item pesanan
+        // Iterasi dari 0 sampai totalItem untuk memproses semua pesanan
+        for (int i = 0; i < totalItem; i++) {
+            OrderService.prosesSatuItem(namaPesanan[i], jumlahPesanan[i], pesanan, jumlah);
+        }
 
-        // Cetak struk menggunakan BillingUtil
-        BillingUtil.cetakStrukPesanan(pesanan, jumlah);
-    }
+        // Check for BOGO (Buy One Get One) promo for beverages
+        Menu bogoMenu = OrderService.aplikasiPromoBOGO(pesanan, jumlah, false, scanner);
 
-    private static void prosesSatuItem(String namaMenu, int qty, Menu[] pesanan, int[] jumlah) {
-        OrderUtil.tambahkanItemKePesanan(namaMenu, qty, pesanan, jumlah);
+        // Cetak struk menggunakan BillingUtil dengan info BOGO
+        BillingUtil.cetakStrukPesanan(pesanan, jumlah, bogoMenu);
     }
 
     // Method untuk input interaktif dari pengguna
-    private static void inputInteraktif(Scanner scanner) {
-        String[] namaPesanan = new String[MAX_PESANAN];
-        int[] jumlahPesanan = new int[MAX_PESANAN];
+    // Loop Structure: while loop untuk unlimited order input
+    private static void inputInteraktif() {
+        // Dynamic arrays - start with initial capacity and expand as needed
+        int capacity = 10; // Initial capacity
+        String[] namaPesanan = new String[capacity];
+        int[] jumlahPesanan = new int[capacity];
         int totalItem = 0;
 
         InputUtil.tampilkanInstruksiForm();
+        System.out.println("Ketik '" + InputUtil.getKeywordSelesai() + "' untuk menyelesaikan pesanan\n");
 
-        InputUtil.InputResult result1 = getInputPesanan(scanner, 1);
-        if (result1 != null) {
-            namaPesanan[0] = result1.namaMenu;
-            jumlahPesanan[0] = result1.jumlah;
-            totalItem++;
+        // Loop Structure: while loop untuk input tak terbatas
+        boolean selesai = false;
+        int nomorPesanan = 1;
 
-            if (totalItem < MAX_PESANAN) {
-                InputUtil.InputResult result2 = getInputPesanan(scanner, 2);
-                if (result2 != null) {
-                    namaPesanan[1] = result2.namaMenu;
-                    jumlahPesanan[1] = result2.jumlah;
-                    totalItem++;
+        while (!selesai) {
+            // Expand arrays if needed (dynamic array pattern)
+            if (totalItem >= capacity) {
+                capacity = capacity * 2; // Double the capacity
+                namaPesanan = ArrayUtil.expandStringArray(namaPesanan, capacity);
+                jumlahPesanan = ArrayUtil.expandIntArray(jumlahPesanan, capacity);
+            }
 
-                    if (totalItem < MAX_PESANAN) {
-                        InputUtil.InputResult result3 = getInputPesanan(scanner, 3);
-                        if (result3 != null) {
-                            namaPesanan[2] = result3.namaMenu;
-                            jumlahPesanan[2] = result3.jumlah;
-                            totalItem++;
+            InputUtil.InputResult result = getInputPesanan(nomorPesanan);
 
-                            if (totalItem < MAX_PESANAN) {
-                                InputUtil.InputResult result4 = getInputPesanan(scanner, 4);
-                                if (result4 != null) {
-                                    namaPesanan[3] = result4.namaMenu;
-                                    jumlahPesanan[3] = result4.jumlah;
-                                    totalItem++;
-                                }
-                            }
-                        }
-                    }
-                }
+            // Check for completion (null result means "selesai" was entered)
+            if (result == null) {
+                selesai = true;
+            } else {
+                namaPesanan[totalItem] = result.namaMenu;
+                jumlahPesanan[totalItem] = result.jumlah;
+                totalItem++;
+                nomorPesanan++;
             }
         }
 
         if (totalItem > 0) {
-            prosesPesanan(namaPesanan, jumlahPesanan, totalItem);
+            // Show summary and confirm before processing
+            konfirmasiDanEditPesanan(namaPesanan, jumlahPesanan, totalItem, capacity);
         } else {
             System.out.println("\nTidak ada pesanan yang dimasukkan.");
         }
     }
 
+    /**
+     * Menampilkan ringkasan pesanan sebelum konfirmasi
+     * Loop Structure: for loop untuk menampilkan semua item pesanan
+     *
+     * @param namaPesanan   String[] - Array nama menu
+     * @param jumlahPesanan int[] - Array jumlah
+     * @param totalItem     int - Jumlah item yang valid
+     */
+    private static void tampilkanRingkasanPesanan(String[] namaPesanan, int[] jumlahPesanan, int totalItem) {
+        System.out.println("\n");
+        UIUtil.tampilkanGarisPemisah();
+        System.out.println(UIUtil.centerText("RINGKASAN PESANAN ANDA", 65));
+        UIUtil.tampilkanGarisPemisah();
+        System.out.println();
+
+        // Loop Structure: for loop untuk menampilkan ringkasan
+        for (int i = 0; i < totalItem; i++) {
+            Menu menu = Menu.cariMenu(namaPesanan[i]);
+            if (menu != null) {
+                double totalHarga = menu.getHarga() * jumlahPesanan[i];
+                System.out.printf("%d. %-25s x%-3d @Rp %,10.0f = Rp %,10.0f\n",
+                        i + 1, namaPesanan[i], jumlahPesanan[i], menu.getHarga(), totalHarga);
+            }
+        }
+
+        System.out.println();
+        UIUtil.tampilkanGarisPemisah();
+    }
+
+    /**
+     * Konfirmasi pesanan dengan opsi edit
+     * Loop Structure: do-while loop untuk konfirmasi dan edit
+     * Decision Structure: switch-case untuk menu edit
+     *
+     * @param namaPesanan   String[] - Array nama menu
+     * @param jumlahPesanan int[] - Array jumlah
+     * @param totalItem     int - Jumlah item (akan dimodifikasi jika ada perubahan)
+     * @param capacity      int - Kapasitas array
+     */
+    private static void konfirmasiDanEditPesanan(String[] namaPesanan, int[] jumlahPesanan,
+                                                   int totalItem, int capacity) {
+        boolean konfirmasiSelesai = false;
+        int currentTotal = totalItem;
+        int currentCapacity = capacity;
+
+        // Loop Structure: do-while loop untuk konfirmasi berulang
+        do {
+            // Tampilkan ringkasan
+            tampilkanRingkasanPesanan(namaPesanan, jumlahPesanan, currentTotal);
+
+            // Konfirmasi
+            System.out.println("\nApakah pesanan sudah benar?");
+            System.out.println("1. Ya, Proses Pesanan");
+            System.out.println("2. Tidak, Edit Pesanan");
+            System.out.print("\nPilihan Anda (1-2): ");
+
+            int pilihan = getMenuChoice();
+
+            // Decision Structure: switch-case untuk pilihan konfirmasi
+            switch (pilihan) {
+                case 1:
+                    // Validasi: cek jika pesanan kosong
+                    if (currentTotal == 0) {
+                        System.out.println("\n! Tidak ada pesanan yang dapat diproses.");
+                        System.out.println("Silakan tambah item terlebih dahulu atau batalkan pesanan.\n");
+                        // Kembali ke menu edit
+                        EditResult result = menuEditPesanan(namaPesanan, jumlahPesanan,
+                                                             currentTotal, currentCapacity);
+                        currentTotal = result.totalItem;
+                        currentCapacity = result.capacity;
+                        namaPesanan = result.namaPesanan;
+                        jumlahPesanan = result.jumlahPesanan;
+                    } else {
+                        // Proses pesanan jika ada item
+                        konfirmasiSelesai = true;
+                        prosesPesanan(namaPesanan, jumlahPesanan, currentTotal);
+                    }
+                    break;
+                case 2:
+                    // Edit pesanan
+                    EditResult result = menuEditPesanan(namaPesanan, jumlahPesanan,
+                                                         currentTotal, currentCapacity);
+                    currentTotal = result.totalItem;
+                    currentCapacity = result.capacity;
+                    namaPesanan = result.namaPesanan;
+                    jumlahPesanan = result.jumlahPesanan;
+                    break;
+                default:
+                    System.out.println("\n! Pilihan tidak valid. Silakan pilih 1 atau 2.");
+                    break;
+            }
+        } while (!konfirmasiSelesai);
+    }
+
+    /**
+     * Menu untuk edit pesanan (tambah/ubah/hapus item)
+     * Loop Structure: do-while loop untuk edit berulang
+     * Decision Structure: switch-case untuk operasi edit
+     *
+     * @param namaPesanan   String[] - Array nama menu
+     * @param jumlahPesanan int[] - Array jumlah
+     * @param totalItem     int - Jumlah item saat ini
+     * @param capacity      int - Kapasitas array saat ini
+     * @return EditResult - Result dengan array dan totalItem yang sudah diupdate
+     */
+    private static EditResult menuEditPesanan(String[] namaPesanan, int[] jumlahPesanan,
+                                               int totalItem, int capacity) {
+        boolean selesaiEdit = false;
+        int currentTotal = totalItem;
+        int currentCapacity = capacity;
+
+        // Loop Structure: do-while loop untuk edit menu
+        do {
+            System.out.println("\n");
+            UIUtil.tampilkanGarisPemisah();
+            System.out.println(UIUtil.centerText("EDIT PESANAN", 65));
+            UIUtil.tampilkanGarisPemisah();
+            System.out.println("\n1. Ubah Jumlah Item");
+            System.out.println("2. Tambah Item Baru");
+            System.out.println("3. Hapus Item");
+            System.out.println("4. Batalkan Semua Pesanan");
+            System.out.println("5. Selesai Edit");
+            System.out.print("\nPilihan Anda (1-5): ");
+
+            int pilihan = getMenuChoice();
+
+            // Decision Structure: switch-case untuk operasi edit
+            switch (pilihan) {
+                case 1: // Ubah jumlah
+                    if (currentTotal > 0) {
+                        System.out.print("\nNomor item yang akan diubah (1-" + currentTotal + "): ");
+                        int nomor = getMenuChoice();
+                        if (nomor >= 1 && nomor <= currentTotal) {
+                            System.out.print("Jumlah baru: ");
+                            int jumlahBaru = getMenuChoice();
+                            if (jumlahBaru > 0) {
+                                jumlahPesanan[nomor - 1] = jumlahBaru;
+                                System.out.println("\nJumlah berhasil diubah!");
+                            } else {
+                                System.out.println("\n! Jumlah harus lebih dari 0");
+                            }
+                        } else {
+                            System.out.println("\n! Nomor tidak valid");
+                        }
+                    } else {
+                        System.out.println("\n! Tidak ada item untuk diubah");
+                    }
+                    break;
+
+                case 2: // Tambah item baru
+                    // Expand arrays if needed
+                    if (currentTotal >= currentCapacity) {
+                        currentCapacity = currentCapacity * 2;
+                        namaPesanan = ArrayUtil.expandStringArray(namaPesanan, currentCapacity);
+                        jumlahPesanan = ArrayUtil.expandIntArray(jumlahPesanan, currentCapacity);
+                    }
+
+                    InputUtil.InputResult result = getInputPesanan(currentTotal + 1);
+                    if (result != null) {
+                        namaPesanan[currentTotal] = result.namaMenu;
+                        jumlahPesanan[currentTotal] = result.jumlah;
+                        currentTotal++;
+                        System.out.println("\nItem berhasil ditambahkan!");
+                    }
+                    break;
+
+                case 3: // Hapus item
+                    if (currentTotal > 0) {
+                        System.out.print("\nNomor item yang akan dihapus (1-" + currentTotal + "): ");
+                        int nomor = getMenuChoice();
+                        if (nomor >= 1 && nomor <= currentTotal) {
+                            // Shift elements left (remove item)
+                            // Loop Structure: for loop untuk shift array
+                            for (int i = nomor - 1; i < currentTotal - 1; i++) {
+                                namaPesanan[i] = namaPesanan[i + 1];
+                                jumlahPesanan[i] = jumlahPesanan[i + 1];
+                            }
+                            currentTotal--;
+                            System.out.println("\nItem berhasil dihapus!");
+                        } else {
+                            System.out.println("\n! Nomor tidak valid");
+                        }
+                    } else {
+                        System.out.println("\n! Tidak ada item untuk dihapus");
+                    }
+                    break;
+
+                case 4: // Batalkan semua pesanan
+                    if (InputUtil.konfirmasi(scanner, "YAKIN ingin membatalkan SEMUA pesanan?")) {
+                        // Set total to 0 (empty order)
+                        currentTotal = 0;
+                        System.out.println("\nSemua pesanan dibatalkan!");
+                        selesaiEdit = true;
+                    } else {
+                        System.out.println("\n! Batal membatalkan pesanan");
+                    }
+                    break;
+
+                case 5: // Selesai edit
+                    selesaiEdit = true;
+                    break;
+
+                default:
+                    System.out.println("\n! Pilihan tidak valid. Silakan pilih 1-5.");
+                    break;
+            }
+        } while (!selesaiEdit);
+
+        return new EditResult(namaPesanan, jumlahPesanan, currentTotal, currentCapacity);
+    }
+
+    /**
+     * Inner class untuk menyimpan hasil edit
+     */
+    private static class EditResult {
+        String[] namaPesanan;
+        int[] jumlahPesanan;
+        int totalItem;
+        int capacity;
+
+        EditResult(String[] namaPesanan, int[] jumlahPesanan, int totalItem, int capacity) {
+            this.namaPesanan = namaPesanan;
+            this.jumlahPesanan = jumlahPesanan;
+            this.totalItem = totalItem;
+            this.capacity = capacity;
+        }
+    }
+
     // Method helper untuk mendapatkan input dengan retry jika format invalid atau menu tidak ditemukan
-    private static InputUtil.InputResult getInputPesanan(Scanner scanner, int nomorPesanan) {
+    private static InputUtil.InputResult getInputPesanan(int nomorPesanan) {
         while (true) {
             try {
                 InputUtil.InputResult result = InputUtil.getInputPesanan(scanner, nomorPesanan);
-                
-                // Validasi menu exists jika result tidak null
-                if (result != null && Menu.cariMenu(result.namaMenu) == null) {
-                    System.out.println("! Menu '" + result.namaMenu + "' tidak ditemukan!");
-                    continue;
-                }
-                
                 return result;
             } catch (IllegalArgumentException e) {
+                // Check if this is a TAB_TOGGLE request
+                if (e.getMessage().equals("TAB_TOGGLE")) {
+                    // Redisplay menu with updated toggle state
+                    Menu.tampilkanDaftarMenu();
+                    continue;  // Ask for input again
+                }
                 System.out.println("! " + e.getMessage());
             } catch (java.util.NoSuchElementException e) {
                 return null;
@@ -166,18 +519,4 @@ public class Main {
         }
     }
 
-    // Method untuk menjalankan skenario demo
-    private static void jalankanSkenarioDemo() {
-        ScenarioUtil.tampilkanHeaderScenario(1, ScenarioUtil.Scenario1.JUDUL, ScenarioUtil.Scenario1.DESKRIPSI);
-        prosesPesanan(ScenarioUtil.Scenario1.PESANAN, ScenarioUtil.Scenario1.JUMLAH, ScenarioUtil.Scenario1.TOTAL_ITEM);
-
-        ScenarioUtil.tampilkanHeaderScenario(2, ScenarioUtil.Scenario2.JUDUL, ScenarioUtil.Scenario2.DESKRIPSI);
-        prosesPesanan(ScenarioUtil.Scenario2.PESANAN, ScenarioUtil.Scenario2.JUMLAH, ScenarioUtil.Scenario2.TOTAL_ITEM);
-
-        ScenarioUtil.tampilkanHeaderScenario(3, ScenarioUtil.Scenario3.JUDUL, ScenarioUtil.Scenario3.DESKRIPSI);
-        prosesPesanan(ScenarioUtil.Scenario3.PESANAN, ScenarioUtil.Scenario3.JUMLAH, ScenarioUtil.Scenario3.TOTAL_ITEM);
-
-        ScenarioUtil.tampilkanHeaderScenario(4, ScenarioUtil.Scenario4.JUDUL, ScenarioUtil.Scenario4.DESKRIPSI);
-        prosesPesanan(ScenarioUtil.Scenario4.PESANAN, ScenarioUtil.Scenario4.JUMLAH, ScenarioUtil.Scenario4.TOTAL_ITEM);
-    }
 }

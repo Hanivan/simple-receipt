@@ -20,14 +20,12 @@ public class OrderUtil {
         if (menu == null)
             return -1;
 
-        if (pesanan[0] != null && pesanan[0].getNama().equals(menu.getNama()))
-            return 0;
-        if (pesanan[1] != null && pesanan[1].getNama().equals(menu.getNama()))
-            return 1;
-        if (pesanan[2] != null && pesanan[2].getNama().equals(menu.getNama()))
-            return 2;
-        if (pesanan[3] != null && pesanan[3].getNama().equals(menu.getNama()))
-            return 3;
+        // Loop Structure: for loop untuk mencari menu dalam pesanan
+        for (int i = 0; i < pesanan.length; i++) {
+            if (pesanan[i] != null && pesanan[i].getNama().equals(menu.getNama())) {
+                return i;
+            }
+        }
 
         return -1;
     }
@@ -38,14 +36,12 @@ public class OrderUtil {
      * @return int - Index slot kosong (-1 jika semua penuh)
      */
     public static int cariSlotKosong(Menu[] pesanan) {
-        if (pesanan[0] == null)
-            return 0;
-        if (pesanan[1] == null)
-            return 1;
-        if (pesanan[2] == null)
-            return 2;
-        if (pesanan[3] == null)
-            return 3;
+        // Loop Structure: for loop untuk mencari slot kosong pertama
+        for (int i = 0; i < pesanan.length; i++) {
+            if (pesanan[i] == null) {
+                return i;
+            }
+        }
         return -1;
     }
 
