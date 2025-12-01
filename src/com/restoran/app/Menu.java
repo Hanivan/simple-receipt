@@ -179,11 +179,11 @@ public class Menu {
     public static void tambahMenu(String nama, double harga, String kategori) {
         // Validasi input
         if (nama == null || nama.trim().isEmpty()) {
-            System.out.println("! Nama menu tidak boleh kosong");
+            System.out.println("[!] Nama menu tidak boleh kosong");
             return;
         }
         if (harga <= 0) {
-            System.out.println("! Harga harus lebih dari 0");
+            System.out.println("[!] Harga harus lebih dari 0");
             return;
         }
 
@@ -245,13 +245,13 @@ public class Menu {
     public static boolean ubahHarga(int index, double hargaBaru) {
         // Validasi index
         if (index < 0 || index >= daftarMenu.length) {
-            System.out.println("! Index tidak valid");
+            System.out.println("[!] Index tidak valid");
             return false;
         }
 
         // Validasi harga
         if (hargaBaru <= 0) {
-            System.out.println("! Harga harus lebih dari 0");
+            System.out.println("[!] Harga harus lebih dari 0");
             return false;
         }
 
@@ -273,7 +273,7 @@ public class Menu {
     public static boolean hapusMenu(int index) {
         // Validasi index
         if (index < 0 || index >= daftarMenu.length) {
-            System.out.println("! Index tidak valid");
+            System.out.println("[!] Index tidak valid");
             return false;
         }
 

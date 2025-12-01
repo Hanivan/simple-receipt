@@ -34,7 +34,7 @@ public class ScenarioUtil {
      * Data untuk scenario 1
      */
     public static class Scenario1 {
-        public static final String JUDUL = "Pesanan Mendapat Diskon 10%";
+        public static final String JUDUL = "Pesanan Mendapat Potongan 10%";
         public static final String DESKRIPSI = "(Total Pembelian > Rp 100.000)";
         public static final String[] PESANAN = { "Nasi Padang", "Ayam Bakar Madu", "Mie Goreng Seafood", "Kopi Susu" };
         public static final int[] JUMLAH = { 2, 1, 1, 2 };
@@ -56,7 +56,7 @@ public class ScenarioUtil {
      * Data untuk scenario 3
      */
     public static class Scenario3 {
-        public static final String JUDUL = "Pesanan Mendapat Diskon 10% + Promo Minuman";
+        public static final String JUDUL = "Pesanan Mendapat Potongan 10% + Promo Minuman";
         public static final String DESKRIPSI = "(Total > Rp 100.000 & Ada Minuman)";
         public static final String[] PESANAN = { "Ayam Bakar Madu", "Nasi Padang", "Cappuccino", "Thai Tea" };
         public static final int[] JUMLAH = { 2, 2, 2, 1 };
@@ -67,7 +67,7 @@ public class ScenarioUtil {
      * Data untuk scenario 4
      */
     public static class Scenario4 {
-        public static final String JUDUL = "Pesanan Tanpa Diskon dan Promo";
+        public static final String JUDUL = "Pesanan Tanpa Potongan dan Promo";
         public static final String DESKRIPSI = "(Total Pembelian < Rp 50.000)";
         public static final String[] PESANAN = { "Gado-Gado", "Es Teh Manis" };
         public static final int[] JUMLAH = { 1, 2 };

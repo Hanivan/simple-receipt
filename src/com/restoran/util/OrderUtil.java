@@ -59,20 +59,20 @@ public class OrderUtil {
 
             if (indexExisting != -1) {
                 jumlah[indexExisting] += qty;
-                System.out.printf("+ %s (x%d) ditambahkan ke pesanan yang sudah ada (total: x%d)\n",
+                System.out.printf("[+] %s (x%d) ditambahkan ke pesanan yang sudah ada (total: x%d)\n",
                         menu.getNama(), qty, jumlah[indexExisting]);
             } else {
                 int slotKosong = cariSlotKosong(pesanan);
                 if (slotKosong != -1) {
                     pesanan[slotKosong] = menu;
                     jumlah[slotKosong] = qty;
-                    System.out.printf("+ %s (x%d) ditambahkan ke pesanan\n", menu.getNama(), qty);
+                    System.out.printf("[+] %s (x%d) ditambahkan ke pesanan\n", menu.getNama(), qty);
                 } else {
-                    System.out.printf("! Pesanan penuh, tidak bisa menambahkan %s\n", namaMenu);
+                    System.out.printf("[!] Pesanan penuh, tidak bisa menambahkan %s\n", namaMenu);
                 }
             }
         } else {
-            System.out.printf("! Menu '%s' tidak ditemukan!\n", namaMenu);
+            System.out.printf("[!] Menu '%s' tidak ditemukan!\n", namaMenu);
         }
     }
 }

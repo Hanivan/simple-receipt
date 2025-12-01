@@ -136,7 +136,7 @@ public class UIUtil {
      * @param pesan String - Pesan error yang akan ditampilkan
      */
     public static void tampilkanPesanError(String pesan) {
-        System.out.println("\n! " + pesan);
+        System.out.println("\n[!] " + pesan);
     }
 
     /**
@@ -146,5 +146,69 @@ public class UIUtil {
      */
     public static void tampilkanPesanInfo(String pesan) {
         System.out.println("\n" + pesan);
+    }
+
+    // ==================== RECEIPT FORMATTING UTILITIES ====================
+
+    /**
+     * Format item line for receipt (used by both console and file output)
+     *
+     * @param nomor int - Item number
+     * @param nama String - Item name
+     * @param jumlah int - Quantity
+     * @param harga double - Unit price
+     * @param total double - Total price
+     * @return String - Formatted item line
+     */
+    public static String formatItemLine(int nomor, String nama, int jumlah, double harga, double total) {
+        return String.format("%d. %-20s x%-3d @Rp %,10.0f = Rp %,10.0f",
+                nomor, nama, jumlah, harga, total);
+    }
+
+    /**
+     * Format billing info line for receipt (label + value)
+     *
+     * @param label String - Label for the billing item
+     * @param nilai double - Value amount
+     * @return String - Formatted billing info line
+     */
+    public static String formatBillingInfo(String label, double nilai) {
+        return String.format("%-35s   Rp %,10.0f", label, nilai);
+    }
+
+    /**
+     * Get standard separator line (dashes)
+     *
+     * @return String - Separator line
+     */
+    public static String getSeparatorLine() {
+        return "-".repeat(STANDARD_WIDTH);
+    }
+
+    /**
+     * Get standard equals line
+     *
+     * @return String - Equals line
+     */
+    public static String getEqualsLine() {
+        return "=".repeat(STANDARD_WIDTH);
+    }
+
+    /**
+     * Get receipt header text
+     *
+     * @return String - Receipt header
+     */
+    public static String getReceiptHeader() {
+        return centerText("STRUK PESANAN", STANDARD_WIDTH);
+    }
+
+    /**
+     * Get receipt footer text
+     *
+     * @return String - Receipt footer
+     */
+    public static String getReceiptFooter() {
+        return centerText("Terima kasih atas kunjungan Anda!", STANDARD_WIDTH);
     }
 }

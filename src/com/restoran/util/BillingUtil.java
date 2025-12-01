@@ -1,12 +1,17 @@
 package com.restoran.util;
 
-import com.restoran.app.Menu;
+import com.restoran.model.MenuItem;
+import com.restoran.model.Pesanan;
+
+import java.util.ArrayList;
 
 /**
  * Class BillingUtil - Utility untuk operasi billing/perhitungan dan struk
- * 
+ *
  * Berisi semua method yang berhubungan dengan perhitungan harga,
  * promo, diskon, dan pencetakan struk pesanan
+ *
+ * Updated to work with MenuItem and Pesanan OOP classes
  */
 public class BillingUtil {
 
@@ -18,25 +23,12 @@ public class BillingUtil {
 
     /**
      * Menghitung subtotal harga pesanan (sebelum pajak, service, diskon)
-     * Data Structure: Parallel Arrays
      *
-     * @param pesanan Menu[] - Array berisi menu yang dipesan
-     * @param jumlah  int[] - Array berisi jumlah untuk setiap menu (parallel)
+     * @param pesanan Pesanan - Pesanan object
      * @return double - Total harga sebelum pajak dan service
-     *         Data Type: Menu[] (array of objects), int[] (array of primitives),
-     *         double (return)
      */
-    public static double hitungSubtotal(Menu[] pesanan, int[] jumlah) {
-        double subtotal = 0;
-
-        // Loop Structure: for loop untuk menghitung subtotal
-        for (int i = 0; i < pesanan.length; i++) {
-            if (pesanan[i] != null) {
-                subtotal += pesanan[i].getHarga() * jumlah[i];
-            }
-        }
-
-        return subtotal;
+    public static double hitungSubtotal(Pesanan pesanan) {
+        return pesanan.hitungSubtotal();
     }
 
     /**
@@ -81,10 +73,10 @@ public class BillingUtil {
      * Menghitung promo beli 1 gratis 1 minuman
      *
      * @param subtotal double - Subtotal pesanan
-     * @param bogoMenu Menu - Menu yang dipilih untuk BOGO (null jika tidak ada)
+     * @param bogoMenu MenuItem - Menu yang dipilih untuk BOGO (null jika tidak ada)
      * @return double - Nilai diskon promo minuman
      */
-    public static double hitungPromoMinuman(double subtotal, Menu bogoMenu) {
+    public static double hitungPromoMinuman(double subtotal, MenuItem bogoMenu) {
         if (subtotal > THRESHOLD_PROMO_MINUMAN && bogoMenu != null) {
             return bogoMenu.getHarga();
         }
@@ -93,54 +85,55 @@ public class BillingUtil {
 
     /**
      * Mencetak detail item pesanan
-     * 
-     * @param menu   Menu - Menu object
+     *
+     * @param menu   MenuItem - MenuItem object
      * @param jumlah int - Jumlah item
      * @param nomor  int - Nomor urut
      */
-    public static void cetakDetailItem(Menu menu, int jumlah, int nomor) {
+    public static void cetakDetailItem(MenuItem menu, int jumlah, int nomor) {
         if (menu != null && jumlah > 0) {
             double totalItem = menu.getHarga() * jumlah;
-            System.out.printf("%d. %-20s x%-2d @Rp %,10.0f = Rp %,10.0f\n",
-                    nomor, menu.getNama(), jumlah, menu.getHarga(), totalItem);
+            System.out.println(UIUtil.formatItemLine(nomor, menu.getNama(), jumlah, menu.getHarga(), totalItem));
         }
     }
 
     /**
      * Mencetak informasi biaya (label dan nilai)
-     * 
+     *
      * @param label String - Label untuk biaya
      * @param nilai double - Nilai biaya
      */
     public static void cetakInfoBiaya(String label, double nilai) {
-        System.out.printf("%-35s   Rp %,10.0f\n", label, nilai);
+        System.out.println(UIUtil.formatBillingInfo(label, nilai));
     }
 
     /**
      * Mencetak struk pesanan lengkap dengan semua perhitungan
      *
-     * @param pesanan Menu[] - Array pesanan
-     * @param jumlah  int[] - Array jumlah
-     * @param bogoMenu Menu - Menu yang dipilih untuk BOGO (null jika tidak ada)
+     * @param pesanan Pesanan - Pesanan object
+     * @param bogoMenu MenuItem - Menu yang dipilih untuk BOGO (null jika tidak ada)
      */
-    public static void cetakStrukPesanan(Menu[] pesanan, int[] jumlah, Menu bogoMenu) {
+    public static void cetakStrukPesanan(Pesanan pesanan, MenuItem bogoMenu) {
         System.out.println("\n");
-        UIUtil.tampilkanHeader("STRUK PESANAN");
+        System.out.println(UIUtil.getEqualsLine());
+        System.out.println(UIUtil.getReceiptHeader());
+        System.out.println(UIUtil.getEqualsLine());
         System.out.println();
 
         // Detail pesanan
         int nomor = 1;
+        ArrayList<MenuItem> items = pesanan.getItems();
+        ArrayList<Integer> quantities = pesanan.getQuantities();
+
         // Loop Structure: for loop untuk mencetak detail setiap item
-        for (int i = 0; i < pesanan.length; i++) {
-            if (pesanan[i] != null) {
-                cetakDetailItem(pesanan[i], jumlah[i], nomor++);
-            }
+        for (int i = 0; i < items.size(); i++) {
+            cetakDetailItem(items.get(i), quantities.get(i), nomor++);
         }
 
-        System.out.println("-".repeat(65));
+        System.out.println(UIUtil.getSeparatorLine());
 
         // Perhitungan biaya
-        double subtotal = hitungSubtotal(pesanan, jumlah);
+        double subtotal = hitungSubtotal(pesanan);
         double pajak = hitungPajak(subtotal);
         double totalSebelumDiskon = hitungTotalSebelumDiskon(subtotal);
         double diskon = hitungDiskon(totalSebelumDiskon, subtotal);
@@ -150,7 +143,7 @@ public class BillingUtil {
         cetakInfoBiaya("Pajak (10%):", pajak);
         cetakInfoBiaya("Biaya Pelayanan:", BIAYA_PELAYANAN);
 
-        System.out.println("-".repeat(65));
+        System.out.println(UIUtil.getSeparatorLine());
         cetakInfoBiaya("Total Sebelum Diskon:", totalSebelumDiskon);
 
         // Tampilkan diskon jika ada
@@ -170,13 +163,13 @@ public class BillingUtil {
         double totalAkhir = totalSebelumDiskon - diskon - promoMinuman;
 
         if (diskon > 0 || promoMinuman > 0) {
-            System.out.println("-".repeat(65));
+            System.out.println(UIUtil.getSeparatorLine());
         }
 
-        System.out.println("=".repeat(65));
+        System.out.println(UIUtil.getEqualsLine());
         cetakInfoBiaya("TOTAL PEMBAYARAN:", totalAkhir);
-        UIUtil.tampilkanGarisPemisah();
-        System.out.println(UIUtil.centerText("Terima kasih atas kunjungan Anda!", 65));
-        UIUtil.tampilkanGarisPemisah();
+        System.out.println(UIUtil.getEqualsLine());
+        System.out.println(UIUtil.getReceiptFooter());
+        System.out.println(UIUtil.getEqualsLine());
     }
 }

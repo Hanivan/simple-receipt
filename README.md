@@ -1,131 +1,177 @@
-# 🍽️ Restaurant Ordering Application
+# 🍽️ Restaurant Ordering Application - OOP Edition (Tugas 3)
 
-A comprehensive Java console-based restaurant ordering application that implements OOP concepts, Arrays, Strings, Decision Structures, and Loop Structures with Service Pattern architecture.
+A comprehensive Java console-based restaurant ordering application with complete Object-Oriented Programming implementation, featuring inheritance, polymorphism, ArrayList, file I/O operations, and exception handling.
 
 [![Java](https://img.shields.io/badge/Java-11+-orange.svg)](https://www.oracle.com/java/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![OOP](https://img.shields.io/badge/OOP-Full_Implementation-green.svg)](https://en.wikipedia.org/wiki/Object-oriented_programming)
+[![File I/O](https://img.shields.io/badge/File_I%2FO-TXT%2FCSV%2FJSON-blue.svg)](https://docs.oracle.com/javase/tutorial/essential/io/)
 
 ---
 
 ## 📋 Description
 
-This is a comprehensive food and beverage ordering system for restaurants built using Java. Developed as **Assignment 2 (Tugas 2)** for Desktop-Based Programming course, this application demonstrates the implementation of fundamental and advanced Java programming concepts including loops, dynamic arrays, CRUD operations, service pattern architecture, and interactive order management.
+This is a **complete OOP rewrite** of the restaurant ordering system, developed as **Assignment 3 (Tugas 3)** for Desktop-Based Programming course. Building upon Tugas 2, this version implements:
+
+- **Abstract classes and inheritance** (MenuItem → Makanan, Minuman)
+- **ArrayList-based data structures** (replacing static arrays)
+- **File I/O operations** (save/load menus in TXT, CSV, JSON formats)
+- **Comprehensive exception handling** (custom + standard exceptions)
+- **Service pattern architecture** (maintained from Tugas 2)
+- **All previous features** (BOGO promo, order editing, billing)
 
 ---
 
-## ✨ Features
+## ✨ New Features (Tugas 3)
+
+### 🆕 Owner Mode - File Operations
+1. **Save Menu to File**
+   - Choose format: TXT (plain text), CSV (Excel), or JSON
+   - Auto-saves to `data/` directory
+   - Preserves all menu item details
+
+2. **Load Menu from File**
+   - Auto-detects format from file extension
+   - Replaces current menu (with confirmation)
+   - Validates file format
+
+### 🆕 Automatic Receipt Saving
+- Every order automatically saved to `receipts/struk_YYYYMMDD_HHmmss.txt`
+- Timestamped filenames (no overwrite)
+- Full receipt with all calculations
+
+### 🆕 OOP Structure
+- **Abstract MenuItem class** with polymorphic hierarchy
+- **ArrayList** instead of manual array expansion
+- **Encapsulation** with private fields and getters/setters
+- **Inheritance** (Makanan, Minuman extend MenuItem)
+- **Polymorphism** throughout the application
+
+---
+
+## ✨ Features (from Tugas 2)
 
 ### 🎯 Operation Modes
 
 #### 1. Customer Mode (Mode Pelanggan)
-- **Interactive Ordering**: Unlimited order input with dynamic array expansion
-- **Flexible Input Format**:
-  - New format: Enter menu, then quantity separately
-  - Legacy format: `Menu = Quantity` (still supported as fallback)
-- **Menu Code Toggle**: Type `--kode` to show/hide menu codes during ordering
-- **Order Review & Edit**:
-  - View order summary before processing
-  - Edit quantities, add items, or remove items
-  - Confirmation prompt before final processing
-- **Smart Search**: Search menu by number, name, or code (case-insensitive)
+- Interactive ordering with unlimited items
+- Order review and editing
+- BOGO promo for beverages (>Rp 50,000)
+- Automatic receipt generation and saving
 
 #### 2. Owner Mode (Mode Pemilik)
-Complete CRUD operations for menu management:
-- **Add New Menu**: Category-first input flow (Food/Beverage → Name → Price)
-- **Edit Menu Price**: Update prices with validation
-- **Delete Menu**: Remove menu items with confirmation
-- **View Menu**: Display all menu items with codes
-
-#### 3. Demo Mode
-- 4 pre-configured scenarios for demonstration
-- Automatic BOGO selection in demo mode
+- **Add new menu** items (Makanan/Minuman)
+- **Edit menu** prices
+- **Delete menu** items
+- **View all menu** with statistics
+- **💾 Save menu** to file (TXT/CSV/JSON) ✨ NEW
+- **📂 Load menu** from file ✨ NEW
 
 ### 💰 Automatic Calculations
-- **10% tax** from subtotal
-- **Service charge** Rp 20,000
-- **10% discount** for purchases > Rp 100,000
-- **Buy 1 Get 1 (BOGO)** promo for beverages when purchase > Rp 50,000
-  - User selects which beverage to get for free
-  - Correct beverage name shown in receipt
-
-### 🔄 Special Features
-- **Merge Duplicate Orders**: Automatically combines duplicate item orders
-- **Dynamic Array Expansion**: Unlimited orders with automatic capacity doubling
-- **Order Confirmation**: Review and edit orders before processing
-- **Continuous Menu Numbering**: Menu numbers run 1-12 continuously (not reset per category)
-- **Case-Insensitive Search**: Menu search works regardless of case
-- **Formatted Receipt**: Professional payment receipt with all calculations
-- **Service Pattern Architecture**: Clean separation of concerns with service layer
+- 10% tax from subtotal
+- Service charge Rp 20,000
+- 10% discount for purchases > Rp 100,000
+- BOGO promo for beverages > Rp 50,000
 
 ---
 
 ## 📦 Restaurant Menu
 
 ### Food 🍛
-| No. | Item | Price |
-|-----|------|-------|
-| 1 | Nasi Goreng Spesial | Rp 25,000 |
-| 2 | Nasi Padang | Rp 30,000 |
-| 3 | Mie Goreng Seafood | Rp 28,000 |
-| 4 | Ayam Bakar Madu | Rp 35,000 |
-| 5 | Sate Ayam (10 tusuk) | Rp 32,000 |
-| 6 | Gado-Gado | Rp 20,000 |
+| No. | Item | Price | Type |
+|-----|------|-------|------|
+| 1 | Nasi Goreng Spesial | Rp 25,000 | Nasi |
+| 2 | Nasi Padang | Rp 30,000 | Nasi |
+| 3 | Mie Goreng Seafood | Rp 28,000 | Mie |
+| 4 | Ayam Bakar Madu | Rp 35,000 | Ayam |
+| 5 | Sate Ayam (10 tusuk) | Rp 32,000 | Sate |
+| 6 | Gado-Gado | Rp 20,000 | Sayuran |
 
 ### Beverages 🥤
-| No. | Item | Price |
-|-----|------|-------|
-| 7 | Es Teh Manis | Rp 5,000 |
-| 8 | Es Jeruk | Rp 7,000 |
-| 9 | Jus Alpukat | Rp 15,000 |
-| 10 | Kopi Susu | Rp 12,000 |
-| 11 | Cappuccino | Rp 18,000 |
-| 12 | Thai Tea | Rp 10,000 |
+| No. | Item | Price | Type |
+|-----|------|-------|------|
+| 7 | Es Teh Manis | Rp 5,000 | Dingin |
+| 8 | Es Jeruk | Rp 7,000 | Dingin |
+| 9 | Jus Alpukat | Rp 15,000 | Jus |
+| 10 | Kopi Susu | Rp 12,000 | Panas |
+| 11 | Cappuccino | Rp 18,000 | Panas |
+| 12 | Thai Tea | Rp 10,000 | Dingin |
 
 ---
 
 ## 🛠️ Technology
 
-- **Language**: Java 11+ (Tested: Java 25.0.1)
+- **Language**: Java 11+
 - **Build Tool**: Make
-- **Architecture**: Service Pattern with layered architecture
+- **Architecture**: Service Pattern with OOP
+- **Data Structures**: ArrayList (replacing manual arrays)
+- **File I/O**: FileReader, FileWriter, BufferedReader, PrintWriter
 - **Packages**:
   - `com.restoran.app` - Application layer
+  - `com.restoran.model` - Data models (OOP classes) ✨ NEW
   - `com.restoran.service` - Service layer (business logic)
   - `com.restoran.util` - Utility layer
-- **IDE**: Any Java IDE (VS Code, IntelliJ IDEA, Eclipse)
+  - `com.restoran.exception` - Custom exceptions ✨ NEW
 
 ---
 
 ## 📁 Project Structure
 
 ```
-tugas-2/
+tugas-3/
 │
 ├── src/
 │   └── com/
 │       └── restoran/
 │           ├── app/
-│           │   ├── Main.java              # Application entry point & orchestration
-│           │   └── Menu.java              # Menu item model & operations
+│           │   ├── Main.java                    # REWRITTEN - OOP integration
+│           │   ├── Main.java.tugas2             # Backup of Tugas 2 version
+│           │   └── Menu.java                    # OLD - kept for reference
 │           │
-│           ├── service/                   # Service Layer (Business Logic)
-│           │   ├── MenuService.java       # Menu CRUD service
-│           │   ├── OrderService.java      # Order processing service
-│           │   └── DemoService.java       # Demo scenario service
+│           ├── model/                            # ✨ NEW - OOP Data Models
+│           │   ├── MenuItem.java                # Abstract base class
+│           │   ├── Makanan.java                 # Food items
+│           │   ├── Minuman.java                 # Beverage items
+│           │   ├── MenuManager.java             # Menu management (ArrayList)
+│           │   ├── Pesanan.java                 # Order management (ArrayList)
+│           │   ├── TestPhase2.java              # Phase 2 tests
+│           │   ├── TestPhase3.java              # Phase 3 tests
+│           │   └── TestPhase4Integration.java   # Integration tests
 │           │
-│           └── util/                      # Utility Layer
-│               ├── UIUtil.java            # UI/Display utilities
-│               ├── BillingUtil.java       # Billing/Calculation utilities
-│               ├── OrderUtil.java         # Order management utilities
-│               ├── InputUtil.java         # Input parsing utilities
-│               ├── ScenarioUtil.java      # Demo scenario utilities
-│               └── ArrayUtil.java         # Array manipulation utilities
+│           ├── service/                          # Service Layer
+│           │   ├── MenuService.java             # UPDATED - uses MenuManager
+│           │   ├── OrderService.java            # UPDATED - uses Pesanan
+│           │   └── DemoService.java             # UPDATED - OOP structure
+│           │
+│           ├── util/                             # Utility Layer
+│           │   ├── FileIOUtil.java              # ✨ NEW - File I/O operations
+│           │   ├── BillingUtil.java             # UPDATED - MenuItem/Pesanan
+│           │   ├── UIUtil.java                  # UI/Display utilities
+│           │   ├── InputUtil.java               # Input parsing
+│           │   ├── OrderUtil.java               # Order helpers (legacy)
+│           │   ├── ScenarioUtil.java            # Demo scenarios
+│           │   └── ArrayUtil.java               # Array operations (legacy)
+│           │
+│           └── exception/                        # ✨ NEW - Custom Exceptions
+│               ├── MenuTidakDitemukanException.java
+│               ├── PesananKosongException.java
+│               └── FileFormatException.java
 │
-├── bin/                                   # Compiled files
-├── Makefile                               # Build automation
-├── restoran                               # Executable
-├── .gitignore                             # Git ignore
-└── README.md                              # This documentation
+├── data/                                        # ✨ NEW - Saved menu files
+│   ├── menu.txt
+│   ├── menu.csv
+│   └── menu.json
+│
+├── receipts/                                    # ✨ NEW - Auto-saved receipts
+│   └── struk_YYYYMMDD_HHmmss.txt
+│
+├── bin/                                         # Compiled files
+├── Makefile                                     # Build automation
+├── README.md                                    # This documentation
+├── TODO.md                                      # Development tracking
+├── PHASE1_COMPLETE.md                           # Phase 1 documentation
+├── PHASE2_COMPLETE.md                           # Phase 2 documentation
+├── PHASE3_COMPLETE.md                           # Phase 3 documentation
+└── PHASE4_COMPLETE.md                           # Phase 4 documentation
 ```
 
 ---
@@ -133,7 +179,7 @@ tugas-2/
 ## 🚀 How to Run
 
 ### Prerequisites
-- Java JDK 11 or higher (any version up to Java 25+)
+- Java JDK 11 or higher
 - Make (optional, for easy build management)
 
 ### Quick Start
@@ -141,14 +187,14 @@ tugas-2/
 #### Using Makefile (Recommended)
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/Hanivan/simple-receipt.git
-cd simple-receipt
+# 1. Navigate to project directory
+cd tugas-3
 
-# 2. Build and create executable
+# 2. Compile and run
+make run
+
+# Or build executable
 make exec
-
-# 3. Run the application
 ./restoran
 ```
 
@@ -160,13 +206,18 @@ make build     # Compile to bin/
 make start     # Run (without recompiling)
 make run       # Compile and run
 make clean     # Clean build artifacts
+make exec      # Build executable
 ```
 
 ### Manual Compilation
 
 ```bash
 # Compile all source files
-javac -d bin src/com/restoran/util/*.java src/com/restoran/service/*.java src/com/restoran/app/*.java
+javac -d bin src/com/restoran/model/*.java \
+              src/com/restoran/exception/*.java \
+              src/com/restoran/util/*.java \
+              src/com/restoran/service/*.java \
+              src/com/restoran/app/Main.java
 
 # Run
 java -cp bin com.restoran.app.Main
@@ -180,348 +231,474 @@ java -cp bin com.restoran.app.Main
 
 ```
 =================================================================
+                 SELAMAT DATANG DI RESTORAN KAMI
+=================================================================
+                 Sistem Pemesanan OOP - Tugas 3
+
+
+=================================================================
                            MENU UTAMA
 =================================================================
 1. Mode Pelanggan (Pesan Menu)
 2. Mode Pemilik (Kelola Menu)
-3. Lihat Demo Skenario
-4. Keluar
+3. Keluar
 
-Pilihan Anda (1-4):
+Pilihan Anda (1-3):
 ```
 
-### Customer Mode: Ordering Flow
-
-**Step 1: Select menu items**
-```
-Pesanan 1 (nomor/nama) atau ketik 'selesai' / '--kode': 9
-Jumlah: 5
-Pesanan 2 (nomor/nama) atau ketik 'selesai' / '--kode': selesai
-```
-
-**Step 2: Review order summary**
-```
-=================================================================
-                    RINGKASAN PESANAN ANDA
-=================================================================
-
-1. Jus Alpukat            x5   @Rp     15,000 = Rp     75,000
-
-=================================================================
-
-Apakah pesanan sudah benar?
-1. Ya, Proses Pesanan
-2. Tidak, Edit Pesanan
-
-Pilihan Anda (1-2):
-```
-
-**Step 3: Edit orders (if needed)**
-```
-=================================================================
-                          EDIT PESANAN
-=================================================================
-
-1. Ubah Jumlah Item
-2. Tambah Item Baru
-3. Hapus Item
-4. Selesai Edit
-
-Pilihan Anda (1-4):
-```
-
-**Step 4: BOGO selection (if qualified)**
-```
-=== PROMO BOGO ===
-Selamat! Total minuman Anda melebihi Rp 50,000
-Anda berhak mendapat 1 minuman GRATIS!
-
-Pilih minuman gratis Anda:
-1. Es Teh Manis (Rp 5,000)
-2. Es Jeruk (Rp 7,000)
-3. Jus Alpukat (Rp 15,000)
-4. Kopi Susu (Rp 12,000)
-5. Cappuccino (Rp 18,000)
-6. Thai Tea (Rp 10,000)
-
-Pilih nomor minuman gratis (1-6):
-```
-
-### Owner Mode: Menu Management
+### Owner Mode: Save Menu to File
 
 ```
 =================================================================
-                        MODE PEMILIK
+                     SIMPAN MENU KE FILE
 =================================================================
+Nama file (tanpa ekstensi): my_menu
 
-1. Tambah Menu Baru       - Menambahkan item menu baru
-2. Ubah Harga Menu        - Mengubah harga menu yang ada
-3. Hapus Menu             - Menghapus menu dari daftar
-4. Lihat Semua Menu       - Menampilkan semua menu
-5. Kembali ke Menu Utama  - Kembali ke menu utama
+Pilih format:
+1. TXT (Plain Text)
+2. CSV (Excel-compatible)
+3. JSON
 
-Pilihan Anda (1-5):
+Pilihan Anda (1-3): 1
+
+✓ Menu berhasil disimpan ke: data/my_menu.txt
 ```
 
----
-
-## 📊 Sample Output
+### Owner Mode: Load Menu from File
 
 ```
+=================================================================
+                    MUAT MENU DARI FILE
+=================================================================
+Nama file (dengan ekstensi, misal: menu.txt): my_menu.txt
+
+Format terdeteksi: TXT
+! PERINGATAN: Data menu saat ini akan digantikan!
+
+Lanjutkan memuat menu? (y/n): y
+
+✓ Menu berhasil dimuat dari: data/my_menu.txt
+✓ Total item: 12
+```
+
+### Customer Mode: Order with Auto-Save Receipt
+
+```
+>> MEMPROSES PESANAN...
+
 =================================================================
                           STRUK PESANAN
 =================================================================
 
-1. Jus Alpukat          x5  @Rp     15,000 = Rp     75,000
-2. Thai Tea             x1  @Rp     10,000 = Rp     10,000
+1. Nasi Goreng Spesial  x2  @Rp     25,000 = Rp     50,000
+2. Es Teh Manis         x3  @Rp      5,000 = Rp     15,000
 -----------------------------------------------------------------
-Subtotal:                             Rp     85,000
-Pajak (10%):                          Rp      8,500
+Subtotal:                             Rp     65,000
+Pajak (10%):                          Rp      6,500
 Biaya Pelayanan:                      Rp     20,000
 -----------------------------------------------------------------
-Total Sebelum Diskon:                 Rp    113,500
-
-SELAMAT! Anda mendapat BELI 1 GRATIS 1 untuk minuman
-Promo: Thai Tea GRATIS!
-Potongan Promo Minuman:               Rp     10,000
------------------------------------------------------------------
+Total Sebelum Diskon:                 Rp     91,500
 =================================================================
-TOTAL PEMBAYARAN:                     Rp    103,500
+TOTAL PEMBAYARAN:                     Rp     91,500
 =================================================================
                 Terima kasih atas kunjungan Anda!
 =================================================================
+
+✓ Struk berhasil disimpan: receipts/struk_20251129_104816.txt
 ```
 
 ---
 
-## 🎓 Implemented Concepts
+## 🎓 OOP Concepts Implemented
 
-### 1. OOP (Object-Oriented Programming)
-- **Encapsulation**: Private attributes, public getters/setters
-- **Class & Object**: Menu, Main, Service classes
-- **Constructor**: Object initialization
-- **Method Overloading**: Multiple method signatures
-- **Inner Class**: `EditResult` class for returning multiple values
-- **Service Pattern**: Separation of business logic into service layer
-
-### 2. Data Types & Variables
-- **Primitive**: `int`, `double`, `boolean`
-- **Reference**: `String`, `Menu`, `Scanner`
-- **Array**: `Menu[]`, `String[]`, `int[]`
-- **Constants**: `final` keyword for immutable values
-
-### 3. Array & String Operations
-- **Dynamic Arrays**: Manual expansion with capacity doubling strategy
-- **Array Manipulation**:
-  - Copy and expand arrays
-  - Shift elements (delete operation)
-  - Search and find operations
-- **Parallel Arrays**: `pesanan[]` and `jumlah[]` pattern
-- **String Operations**:
-  - `equals()`, `equalsIgnoreCase()`
-  - `split()`, `trim()`, `toLowerCase()`
-  - `contains()`, `format()`, `printf()`
-
-### 4. Decision Structures
-- **if**: Simple conditions
-- **if-else**: Binary decisions
-- **if-else if-else**: Multiple conditions
-- **switch-case**: Menu selections, category choices
-- **nested if**: Complex conditional logic (up to 3 levels)
-
-### 5. Loop Structures
-- **for loop**: Array iteration, processing items
-- **for-each loop**: Simplified array traversal
-- **while loop**: Input validation, retry logic
-- **do-while loop**: Menu navigation, confirmation loops
-
----
-
-## 🏗️ Architecture & Design Patterns
-
-### Service Pattern Architecture
-
-The application follows a **three-layer architecture**:
-
-```
-┌─────────────────────────────────────────────────┐
-│         Presentation Layer (Main.java)          │
-│         - User interaction                       │
-│         - Menu navigation                        │
-│         - Input/Output orchestration             │
-└────────────────┬────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────┐
-│           Service Layer (service/)               │
-│         - MenuService: CRUD operations           │
-│         - OrderService: Order processing         │
-│         - DemoService: Demo scenarios            │
-│         - Business logic                         │
-└────────────────┬────────────────────────────────┘
-                 │
-┌────────────────▼────────────────────────────────┐
-│         Utility Layer (util/)                    │
-│         - UIUtil: Display utilities              │
-│         - BillingUtil: Calculations              │
-│         - InputUtil: Input parsing               │
-│         - OrderUtil: Order helpers               │
-│         - ArrayUtil: Array operations            │
-└──────────────────────────────────────────────────┘
-```
-
-### Benefits of This Architecture
-
-- **Separation of Concerns**: Each layer has distinct responsibility
-- **Maintainability**: Easy to modify without affecting other layers
-- **Reusability**: Service classes can be used independently
-- **Testability**: Business logic isolated from UI
-- **Scalability**: Easy to add new features
-- **Clean Code**: Follows SOLID principles
-
-### Code Organization
-
-| Package | Purpose | Classes |
-|---------|---------|---------|
-| `app` | Application entry & models | Main, Menu |
-| `service` | Business logic | MenuService, OrderService, DemoService |
-| `util` | Helper functions | UIUtil, BillingUtil, InputUtil, OrderUtil, ArrayUtil, ScenarioUtil |
-
----
-
-## 🎯 Key Features Implementation
-
-### 1. Dynamic Array Management
-- **Initial capacity**: 10 items
-- **Expansion strategy**: Capacity doubling (10 → 20 → 40 → 80...)
-- **Amortized complexity**: O(1) for append operations
-- **Used in**: Order collection, menu management
-
-### 2. Order Confirmation & Editing
-- **Review before processing**: View order summary
-- **Edit operations**:
-  - Change item quantities
-  - Add new items
-  - Remove items
-  - Cancel and return to summary
-- **Loop structures**: do-while for menu, for for array shifting
-
-### 3. BOGO Promo System
-- **Threshold**: Beverages total > Rp 50,000
-- **User selection**: Choose which beverage for free
-- **Correct tracking**: Selected beverage shown in receipt
-- **Demo mode**: Auto-select first beverage
-
-### 4. Flexible Input Format
-- **New format**: Menu then quantity (separate prompts)
-- **Legacy format**: `Menu = Quantity` (still works)
-- **Fallback pattern**: Automatic format detection
-
-### 5. Menu Code Toggle
-- **Command**: Type `--kode` during ordering
-- **Function**: Show/hide menu codes (e.g., [NGS], [MIN])
-- **Persistent**: Toggle state maintained during session
-
----
-
-## 🎯 Learning Indicators
-
-This project fulfills **4 learning indicators** for Assignment 2:
-
-**Indicator 1**: Implementation of data types, variables, identifiers, keywords, classes, objects, and methods
-- Primitive types, reference types, arrays, constants
-- Multiple classes with proper encapsulation
-- Static and instance methods
-
-**Indicator 2**: Implementation of Arrays and/or Strings in methods
-- Dynamic array expansion with doubling strategy
-- Array manipulation (copy, shift, search)
-- Parallel arrays pattern
-- String operations (split, trim, equals, format)
-
-**Indicator 3**: Implementation of decision structures
-- if, if-else, if-else if-else statements
-- switch-case for menu selections
-- nested if (up to 3 levels)
-- Complex conditional logic
-
-**Indicator 4**: Implementation of loop structures
-- for loop: Array iteration, sequential processing
-- for-each loop: Simplified traversal
-- while loop: Input validation, retry logic
-- do-while loop: Menu navigation, confirmation
-
----
-
-## 🎨 Design Decisions
-
-### Why Manual Dynamic Arrays?
-- **Educational value**: Demonstrates understanding of array mechanics
-- **Assignment requirement**: Must show array manipulation
-- **Algorithm knowledge**: Implements doubling strategy (used by ArrayList internally)
-- **Better than ArrayList**: Shows actual implementation, not just using library
-
-### Why Service Pattern?
-- **Clean architecture**: Separation of concerns
-- **Maintainability**: Easy to modify business logic
-- **Testability**: Services can be tested independently
-- **Scalability**: Easy to add new services
-- **Professional**: Industry-standard pattern
-
-### Why Order Confirmation?
-- **User experience**: Prevent mistakes before processing
-- **Flexibility**: Edit orders without restarting
-- **Loop practice**: Demonstrates do-while and nested loops
-- **Real-world**: Mimics actual POS systems
-
----
-
-## 🔧 Technical Highlights
-
-### 1. Array Expansion Algorithm
+### 1. Abstraction
 ```java
-if (totalItem >= capacity) {
-    capacity = capacity * 2;  // Doubling strategy
-    array = ArrayUtil.expand(array, capacity);
+public abstract class MenuItem {
+    protected String nama;
+    protected double harga;
+    protected String kategori;
+
+    public abstract void tampilMenu();
 }
 ```
-- **Time Complexity**: O(1) amortized
-- **Space Complexity**: O(n) for new array
-- **Strategy**: Same as ArrayList implementation
 
-### 2. Array Shift for Deletion
+### 2. Inheritance
 ```java
-// Remove item by shifting left
-for (int i = index; i < size - 1; i++) {
-    array[i] = array[i + 1];
-}
-size--;
-```
-- **Time Complexity**: O(n)
-- **Operation**: Remove element and fill gap
+public class Makanan extends MenuItem {
+    private String jenisMakanan;
 
-### 3. BOGO Tracking
-- Returns selected Menu object from service
-- Passes to billing for correct display
-- No more "most expensive" auto-selection
+    public Makanan(String nama, double harga, String jenis) {
+        super(nama, harga, "Makanan");
+        this.jenisMakanan = jenis;
+    }
+}
+```
+
+### 3. Polymorphism
+```java
+ArrayList<MenuItem> daftarMenu = new ArrayList<>();
+daftarMenu.add(new Makanan("Nasi Goreng", 25000, "Nasi"));
+daftarMenu.add(new Minuman("Es Teh", 5000, "Dingin"));
+
+for (MenuItem item : daftarMenu) {
+    item.tampilMenu();  // Polymorphic call
+}
+```
+
+### 4. Encapsulation
+```java
+public class MenuItem {
+    private String nama;  // Private field
+
+    public String getNama() {  // Public getter
+        return nama;
+    }
+
+    public void setNama(String nama) {  // Public setter
+        this.nama = nama;
+    }
+}
+```
+
+### 5. ArrayList Usage
+```java
+// MenuManager using ArrayList
+private ArrayList<MenuItem> daftarMenu;
+
+public void tambahMenuItem(MenuItem item) {
+    daftarMenu.add(item);  // Dynamic sizing
+}
+
+// Pesanan using parallel ArrayLists
+private ArrayList<MenuItem> items;
+private ArrayList<Integer> quantities;
+```
+
+### 6. Exception Handling
+```java
+// Custom exception
+public class PesananKosongException extends Exception {
+    public PesananKosongException(String message) {
+        super(message);
+    }
+}
+
+// Usage
+try {
+    FileIOUtil.simpanStruk(pesanan, menuManager);
+} catch (PesananKosongException e) {
+    System.out.println("! Pesanan kosong: " + e.getMessage());
+} catch (IOException e) {
+    System.out.println("! Error I/O: " + e.getMessage());
+}
+```
+
+### 7. File I/O
+```java
+// Save to file
+try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+    for (MenuItem item : menuManager.getDaftarMenu()) {
+        writer.println(item.getNama() + "|" + item.getHarga());
+    }
+}
+
+// Load from file
+try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        String[] parts = line.split("\\|");
+        // Parse and create objects
+    }
+}
+```
+
+---
+
+## 📊 File Formats
+
+### TXT Format (Plain Text with Pipe Delimiter)
+```
+# Restaurant Menu Data - TXT Format
+MAKANAN|Nasi Goreng Spesial|25000|Makanan|Nasi
+MINUMAN|Es Teh Manis|5000|Minuman|Dingin
+```
+
+### CSV Format (Excel-Compatible)
+```csv
+TYPE,NAMA,HARGA,KATEGORI,EXTRA1,EXTRA2,EXTRA3
+MAKANAN,Nasi Goreng Spesial,25000,Makanan,Nasi,,
+MINUMAN,Es Teh Manis,5000,Minuman,Dingin,,
+```
+
+### JSON Format
+```json
+{
+  "restaurant": "Restoran Kami",
+  "menu": [
+    {
+      "type": "MAKANAN",
+      "nama": "Nasi Goreng Spesial",
+      "harga": 25000,
+      "kategori": "Makanan",
+      "jenisMakanan": "Nasi"
+    },
+    {
+      "type": "MINUMAN",
+      "nama": "Es Teh Manis",
+      "harga": 5000,
+      "kategori": "Minuman",
+      "jenisMinuman": "Dingin"
+    }
+  ]
+}
+```
+
+---
+
+## 🧪 Testing
+
+### Run Integration Tests
+
+```bash
+# Compile and run Phase 4 integration tests
+javac -d bin -cp src src/com/restoran/model/TestPhase4Integration.java
+java -cp bin com.restoran.model.TestPhase4Integration
+```
+
+### Test Results
+```
+✓ TEST 1 : MenuManager initialization
+✓ TEST 2 : Create order with Pesanan
+✓ TEST 3 : OrderService integration
+✓ TEST 4 : Duplicate item merging
+✓ TEST 5 : BillingUtil integration
+✓ TEST 6 : BOGO promo integration
+✓ TEST 7 : Save/Load menu TXT integration
+✓ TEST 8 : Save receipt integration
+✓ TEST 9 : Polymorphism - MenuItem hierarchy
+✓ TEST 10: Complete order workflow
+
+Tests Passed: 10 / 10
+Success Rate: 100%
+```
+
+---
+
+## 🎯 Learning Indicators (Tugas 3)
+
+This project fulfills **all Tugas 3 requirements**:
+
+### ✅ Indicator 1: OOP Concepts
+- Abstract class (MenuItem)
+- Inheritance (Makanan, Minuman extend MenuItem)
+- Polymorphism (ArrayList<MenuItem> stores all types)
+- Encapsulation (private fields, public getters/setters)
+- Constructor chaining (super())
+
+### ✅ Indicator 2: Advanced Concepts
+- **Encapsulation**: All model classes use private fields
+- **Polymorphism**: MenuItem hierarchy with polymorphic methods
+- **Exception Handling**: Custom exceptions + IOException
+- **I/O Operations**: FileReader, FileWriter, BufferedReader, PrintWriter
+- **File Operations**: Save/load in 3 formats, directory creation
+
+### ✅ Indicator 3: ArrayList
+- MenuManager uses `ArrayList<MenuItem>`
+- Pesanan uses parallel `ArrayList<MenuItem>` and `ArrayList<Integer>`
+- Dynamic sizing (no manual expansion needed)
+- All CRUD operations use ArrayList methods
+
+### ✅ Indicator 4: Decision & Loop Structures (from Tugas 2)
+- if, if-else, if-else if-else, switch-case
+- for loop, for-each loop, while loop, do-while loop
+- Nested structures
+
+---
+
+## 🏗️ Architecture
+
+### OOP Class Hierarchy
+
+```
+MenuItem (abstract)
+├── Makanan
+└── Minuman
+
+MenuManager
+└── ArrayList<MenuItem>  // Polymorphic storage
+
+Pesanan
+├── ArrayList<MenuItem>   // Order items
+└── ArrayList<Integer>    // Quantities
+```
+
+### Service Pattern (Enhanced)
+
+```
+┌─────────────────────────────────────────────┐
+│    Presentation Layer (Main.java)           │
+│    - User interaction                        │
+│    - MenuManager instance management         │
+└────────────────┬────────────────────────────┘
+                 │
+┌────────────────▼────────────────────────────┐
+│    Service Layer (service/)                  │
+│    - MenuService: CRUD with MenuManager      │
+│    - OrderService: Orders with Pesanan       │
+│    - DemoService: Demo scenarios             │
+└────────────────┬────────────────────────────┘
+                 │
+┌────────────────▼────────────────────────────┐
+│    Utility Layer (util/)                     │
+│    - FileIOUtil: File I/O operations         │
+│    - BillingUtil: Billing with MenuItem      │
+│    - UIUtil, InputUtil, etc.                 │
+└────────────────┬────────────────────────────┘
+                 │
+┌────────────────▼────────────────────────────┐
+│    Model Layer (model/)                      │
+│    - MenuItem (abstract)                     │
+│    - Makanan, Minuman                        │
+│    - MenuManager, Pesanan                    │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+## 🔄 Migration from Tugas 2
+
+### Before (Tugas 2)
+```java
+// Static arrays
+Menu[] daftarMenu = new Menu[100];
+Menu[] pesanan = new Menu[10];
+int[] jumlah = new int[10];
+
+// Static methods
+Menu.tambahMenu(nama, harga, kategori);
+Menu menu = Menu.cariMenu(nama);
+```
+
+### After (Tugas 3)
+```java
+// ArrayList with OOP
+MenuManager menuManager = new MenuManager();
+Pesanan pesanan = new Pesanan();
+
+// Instance methods
+menuManager.tambahMenuItem(new Makanan(nama, harga, jenis));
+MenuItem item = menuManager.cariMenuItem(nama);
+pesanan.tambahItem(item, qty);
+```
+
+---
+
+## 🎨 Design Highlights
+
+### 1. No External Libraries
+- Manual JSON generation and parsing
+- Custom CSV quote handling
+- Pure Java implementation
+
+### 2. Three Format Support
+- TXT for human readability
+- CSV for Excel compatibility
+- JSON for API/data exchange
+
+### 3. Automatic Directory Creation
+- `data/` for menu files
+- `receipts/` for saved receipts
+- Created automatically if missing
+
+### 4. Exception Propagation
+```java
+public static void simpanMenu(...) throws IOException {
+    // Method signature declares exception
+}
+
+// Caller handles exception
+try {
+    FileIOUtil.simpanMenu(...);
+} catch (IOException e) {
+    // User-friendly error message
+}
+```
+
+---
+
+## 📈 Code Metrics
+
+### Phases Completed
+- ✅ Phase 1: OOP Foundation (Inheritance hierarchy)
+- ✅ Phase 2: ArrayList Implementation (MenuManager, Pesanan)
+- ✅ Phase 3: File I/O Operations (3 formats)
+- ✅ Phase 4: Full Integration (All components working together)
+- 🔄 Phase 5: Documentation & Polish (Current)
+
+### Test Coverage
+- Phase 1: 7/7 tests (100%)
+- Phase 2: 11/11 tests (100%)
+- Phase 3: 15/15 tests (100%)
+- Phase 4: 10/10 tests (100%)
+- **Overall: 43/43 tests passed (100%)**
+
+### Lines of Code
+- Model classes: ~800 lines
+- Service layer: ~400 lines
+- Utility layer: ~1200 lines (including FileIOUtil)
+- Main application: ~450 lines
+- Tests: ~500 lines
+- **Total: ~3350+ lines**
+
+---
+
+## 🚀 Performance
+
+### Time Complexity
+- Add menu item: O(1) amortized (ArrayList)
+- Search menu: O(n)
+- Delete menu item: O(n)
+- Add to order: O(n) (duplicate check)
+- File save: O(n)
+- File load: O(n)
+
+### Space Complexity
+- MenuManager: O(n) for n menu items
+- Pesanan: O(m) for m order items
+- File I/O: O(n) temporary storage
 
 ---
 
 ## 🤝 Contributing
 
-This project is an individual assignment for learning purposes. However, suggestions and feedback are always welcome for improvement.
-
-### To Contribute
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+This project is an individual assignment for learning purposes. However, suggestions and feedback are always welcome.
 
 ---
 
 ## 📝 License
 
-This project was created for Desktop-Based Programming course (Assignment 2) learning purposes.
+This project was created for Desktop-Based Programming course (Assignment 3) learning purposes.
 
 ---
 
-**Made with ☕ for Desktop-Based Programming Course - Assignment 2**
+## 🎓 Course Information
+
+- **Course**: Pemrograman Berbasis Desktop
+- **Assignment**: Tugas Praktik 3
+- **Focus**: Object-Oriented Programming, File I/O, Exception Handling
+- **Build**: Phases 1-4 Complete, Phase 5 In Progress
+
+---
+
+## 📚 Documentation
+
+Detailed phase documentation available:
+- `PHASE1_COMPLETE.md` - OOP Foundation
+- `PHASE2_COMPLETE.md` - ArrayList Implementation
+- `PHASE3_COMPLETE.md` - File I/O Operations
+- `PHASE4_COMPLETE.md` - Full Integration
+- `TODO.md` - Development tracking
+
+---
+
+**Made with ☕ and OOP principles for Desktop-Based Programming Course - Assignment 3**

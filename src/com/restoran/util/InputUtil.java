@@ -1,6 +1,9 @@
 package com.restoran.util;
 
 import java.util.Scanner;
+import com.restoran.exception.OrderCancelledException;
+import com.restoran.model.MenuManager;
+import com.restoran.model.MenuItem;
 
 /**
  * Class InputUtil - Utility untuk operasi input/parsing data
@@ -13,6 +16,7 @@ public class InputUtil {
     // Konstanta untuk parsing dan keywords (menghindari magic strings)
     private static final String SEPARATOR = "=";
     private static final String KEYWORD_SELESAI = "selesai";
+    private static final String KEYWORD_BATAL = "batal";
 
     /**
      * Mengambil input pesanan dari user dengan format fleksibel
@@ -20,11 +24,13 @@ public class InputUtil {
      *
      * @param scanner Scanner - Scanner object untuk input
      * @param nomorPesanan int - Nomor pesanan
+     * @param menuManager MenuManager - Menu manager untuk lookup menu
      * @return InputResult - Object berisi nama menu dan jumlah (atau null jika selesai/tab)
-     *                      Throws IllegalArgumentException jika format tidak valid
+     * @throws IllegalArgumentException jika format tidak valid
+     * @throws OrderCancelledException jika user membatalkan pesanan
      */
-    public static InputResult getInputPesanan(Scanner scanner, int nomorPesanan) {
-        String tipInput = com.restoran.app.Menu.isTampilkanKode() ?
+    public static InputResult getInputPesanan(Scanner scanner, int nomorPesanan, MenuManager menuManager) throws OrderCancelledException {
+        String tipInput = menuManager.isTampilkanKode() ?
                 "(nomor/kode/nama)" : "(nomor/nama)";
 
         System.out.print("Pesanan " + nomorPesanan + " " + tipInput +
@@ -33,7 +39,7 @@ public class InputUtil {
 
         // Check for empty input - ask again
         if (input.isEmpty()) {
-            throw new IllegalArgumentException("Input tidak boleh kosong. Ketik 'selesai' jika ingin menyelesaikan pesanan.");
+            throw new IllegalArgumentException("Input tidak boleh kosong. Ketik 'selesai' jika ingin menyelesaikan atau 'batal' untuk membatalkan.");
         }
 
         // Check for "selesai" keyword (case-insensitive)
@@ -41,10 +47,15 @@ public class InputUtil {
             return null;
         }
 
+        // Check for "batal" keyword (case-insensitive)
+        if (input.equalsIgnoreCase(KEYWORD_BATAL)) {
+            throw new OrderCancelledException();
+        }
+
         // Check for "--kode" command to toggle menu code display
         if (input.equalsIgnoreCase("--kode")) {
-            com.restoran.app.Menu.toggleTampilkanKode();
-            String status = com.restoran.app.Menu.isTampilkanKode() ? "DITAMPILKAN" : "DISEMBUNYIKAN";
+            menuManager.toggleTampilkanKode();
+            String status = menuManager.isTampilkanKode() ? "DITAMPILKAN" : "DISEMBUNYIKAN";
             System.out.println("\nKode menu " + status);
             System.out.println("Silakan lihat menu di atas untuk melihat perubahannya.\n");
             // Return special marker to indicate --kode was pressed (handled by caller)
@@ -95,7 +106,7 @@ public class InputUtil {
         }
 
         // Use flexible menu selection (auto-detect type)
-        com.restoran.app.Menu menu = pilihMenuFleksibel(menuInput);
+        MenuItem menu = pilihMenuFleksibel(menuInput, menuManager);
         if (menu == null) {
             throw new IllegalArgumentException("Menu '" + menuInput + "' tidak ditemukan");
         }
@@ -124,6 +135,7 @@ public class InputUtil {
         System.out.println("Masukkan pesanan Anda (tidak terbatas)");
         System.out.println("Format: Nama Menu = Jumlah");
         System.out.println("Contoh: Nasi Padang = 2");
+        System.out.println("Ketik 'batal' untuk membatalkan pesanan");
     }
 
     /**
@@ -158,7 +170,7 @@ public class InputUtil {
                     input.equalsIgnoreCase("T");
         
             if (!valid) {
-                System.out.println("! Input tidak valid. Harap ketik 'Ya'/'Y' atau 'Tidak'/'T'.");
+                System.out.println("[!] Input tidak valid. Harap ketik 'Ya'/'Y' atau 'Tidak'/'T'.");
             }
         } while (!valid);
         
@@ -190,10 +202,10 @@ public class InputUtil {
                 if (pilihan >= min && pilihan <= max) {
                     valid = true;
                 } else {
-                    System.out.println("! Pilihan harus antara " + min + "-" + max);
+                    System.out.println("[!] Pilihan harus antara " + min + "-" + max);
                 }
             } catch (NumberFormatException e) {
-                System.out.println("! Input harus berupa angka");
+                System.out.println("[!] Input harus berupa angka");
             }
         }
 
@@ -202,25 +214,24 @@ public class InputUtil {
 
     /**
      * Unified input handler untuk memilih menu dengan fleksibel
-     * Auto-detect input type: number (1-12), code (F001, B001), atau name
+     * Auto-detect input type: number (1-N), kode (F001, B001), atau name
      * Loop Structure: Uses decision structures (if-else) for auto-detection
      *
      * @param input String - Input dari user (bisa nomor, kode, atau nama)
-     * @return com.restoran.app.Menu - Menu object jika ditemukan, null jika tidak
+     * @param menuManager MenuManager - Menu manager untuk lookup
+     * @return MenuItem - Menu object jika ditemukan, null jika tidak
      */
-    public static com.restoran.app.Menu pilihMenuFleksibel(String input) {
+    public static MenuItem pilihMenuFleksibel(String input, MenuManager menuManager) {
         if (input == null || input.trim().isEmpty()) {
             return null;
         }
 
         input = input.trim();
 
-        // Decision Structure: Try parse sebagai nomor (1-12)
+        // Decision Structure: Try parse sebagai nomor (1-based)
         try {
             int nomor = Integer.parseInt(input);
-            if (nomor >= 1 && nomor <= com.restoran.app.Menu.getJumlahMenu()) {
-                return com.restoran.app.Menu.getMenuByIndex(nomor - 1);  // Convert 1-based to 0-based
-            }
+            return menuManager.cariMenuByNomor(nomor);  // cariMenuByNomor handles 1-based indexing
         } catch (NumberFormatException e) {
             // Not a number, continue to next check
         }
@@ -228,11 +239,11 @@ public class InputUtil {
         // Decision Structure: Try sebagai menu code (F001, B001, etc.)
         // Pattern: [F|B][0-9]{3}
         if (input.matches("[FB]\\d{3}")) {
-            com.restoran.app.Menu menu = com.restoran.app.Menu.cariMenuByKode(input.toUpperCase());
+            MenuItem menu = menuManager.cariMenuByKode(input.toUpperCase());
             if (menu != null) return menu;
         }
 
         // Decision Structure: Try sebagai menu name (case-insensitive)
-        return com.restoran.app.Menu.cariMenu(input);
+        return menuManager.cariMenuItem(input);
     }
 }
